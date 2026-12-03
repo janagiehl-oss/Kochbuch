@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mattis & Janas Kochbuch</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kochbuch">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16171a" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caladea:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, privat, wie der Ordner in der Küche – ruhig, gut lesbar beim Kochen
+   IDEA: der Ringordner mit farbigen Registerlaschen
+   PICTURE: Rezeptliste mit Kapitel-Laschen am Rand; Rezeptansicht wie das gedruckte Blatt
+   COLOUR and TYPE: Weiß/Nachtgrau, Tinte, die acht Kapitelfarben aus dem Druck; Caladea + Inter
+   LAYOUT: eine Spalte bis 760px, oben Suche + Laschen, darunter Kapitel; Formular in einer Spalte */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16171a);--paper:light-dark(#faf8f5,#1e2024);--ink:light-dark(#2b2622,#ece8e3);--muted:light-dark(#7a716a,#a39b93);--line:light-dark(#e4ddd4,#34363b);--soft:light-dark(#f4efe7,#25272c);--danger:#b5523b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3,.serif{font-family:Caladea,Georgia,serif;font-weight:700;line-height:1.1;text-wrap:balance}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
+.stripes{display:flex;height:10px}.stripes i{flex:1}
+header{padding:22px 0 8px}
+header h1{font-size:clamp(32px,7vw,44px);margin:0}
+header p{margin:4px 0 0;color:var(--muted)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+.search{display:flex;gap:8px}
+.search input{flex:1;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--paper);font-size:16px}
+.btn{height:46px;border-radius:12px;border:0;padding:0 16px;font-weight:600;cursor:pointer;background:var(--ink);color:var(--bg);white-space:nowrap}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid var(--danger)}
+.btn:focus-visible,.chip:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.row:focus-visible{outline:3px solid #3F7C8C;outline-offset:2px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chip{flex:none;min-height:36px;border-radius:999px;border:1.5px solid var(--c,var(--line));background:transparent;padding:4px 12px;font-size:14px;font-weight:600;color:var(--c,var(--ink));cursor:pointer}
+.chip[aria-pressed=true]{background:var(--c,var(--ink));color:#fff}
+.chip.tag{--c:var(--muted);font-weight:500}
+.chip.tag[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{font-size:14px;color:var(--muted);margin:10px 0}
+.kap{margin:26px 0 8px;display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--c);padding-bottom:4px}
+.kap h2{font-size:24px;margin:0;color:var(--c)}
+.kap span{color:var(--muted);font-size:14px}
+.row{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none;min-height:56px}
+.row .nr{font-weight:600;color:var(--c);font-size:14px}
+.row .t{font-weight:500}
+.row .s{font-size:13px;color:var(--muted)}
+.row .tab{width:8px;height:36px;border-radius:4px 0 0 4px;background:var(--c);margin-right:calc(-1 * max(4vw,16px))}
+.pill{display:inline-block;font-size:12px;font-weight:600;border:1px solid currentColor;border-radius:999px;padding:0 7px;margin-left:4px;line-height:1.6}
+.p-v{color:#5E8C61}.p-vegan{color:#6B7F3A}.p-s{color:#C8963E}
+.new{font-size:12px;background:var(--soft);border-radius:6px;padding:1px 6px;margin-left:4px;color:var(--muted)}
+/* Rezept */
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;background:none;border:0;padding:0;color:var(--muted);cursor:pointer;font-weight:600}
+.rhead{border-bottom:2px solid var(--c);padding:6px 0 14px;margin-bottom:16px}
+.kicker{color:var(--c);font-weight:600;font-size:13px;letter-spacing:.04em}
+.rhead h1{font-size:clamp(30px,7vw,42px);margin:6px 0 8px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}
+.meta b{color:var(--muted);font-weight:500;margin-right:4px}
+.photo{width:100%;max-height:380px;object-fit:cover;border-radius:14px;margin:4px 0 16px;background:var(--soft)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+@media(min-width:680px){.cols{grid-template-columns:minmax(0,34fr) minmax(0,66fr)}}
+.cols h3{font-size:20px;color:var(--c);margin:0 0 6px}
+.grp{font-size:12px;font-weight:600;color:var(--muted);margin:12px 0 2px}
+.zut{list-style:none;margin:0;padding:0}
+.zut li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px dotted var(--line);cursor:pointer}
+.zut li input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--c);flex:none}
+.zut li.done span,.steps li.done{color:var(--muted);text-decoration:line-through}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:0 0 14px 40px;line-height:1.75;cursor:pointer}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;font-size:14px;font-weight:600;display:grid;place-items:center}
+.box{border-left:3px solid var(--c);padding:6px 12px;margin:10px 0;font-size:15px}
+.box b{color:var(--c)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:18px 0}
+.card h3{margin:0 0 8px;font-size:18px}
+.stars{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+.stars .who{width:64px;font-size:14px;color:var(--muted)}
+.star{width:40px;height:40px;border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:var(--line);padding:0}
+.star.on{color:#C8963E}
+textarea,.f input,.f select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);font-size:16px}
+textarea{min-height:110px;resize:vertical;line-height:1.5}
+.saved{font-size:13px;color:var(--muted);min-height:20px;margin-top:6px}
+.src{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 40px}
+/* Formular */
+.f{display:grid;gap:14px;margin:8px 0 30px}
+.f label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.f label small{font-weight:400;color:var(--muted)}
+.f .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.f .checks{display:flex;gap:16px;flex-wrap:wrap;font-weight:500}
+.f .checks label{display:flex;gap:6px;align-items:center;font-weight:500}
+.f .checks input{width:20px;height:20px}
+.err{color:var(--danger);font-size:14px;min-height:20px}
+.sorte{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.sorte img,.sorte .ph{width:72px;height:72px;border-radius:10px;object-fit:cover;background:var(--soft);display:grid;place-items:center;font-size:12px;color:var(--muted);text-align:center}
+.sorte .t{font-weight:600}.sorte .s{font-size:14px;color:var(--muted)}
+.empty{padding:30px 0;color:var(--muted);text-align:center}
+.hidden{display:none!important}
+footer{padding:30px 0 50px;color:var(--muted);font-size:13px}
+@media(max-width:600px){.f .two{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:46px 1fr auto}}
+/* ---- Startseite, mehr Luft, kräftigere Kapitel ---- */
+body{font-size:17px}
+.stripes{height:16px}
+.cover{text-align:center;padding:52px 0 8px}
+.pics{position:relative;width:min(330px,86vw);aspect-ratio:330/235;margin:0 auto 22px}
+.pic{position:absolute;top:0;width:49%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.18);border:3px solid var(--bg)}
+.pic.l{left:2%;transform:rotate(-8deg);z-index:1}
+.pic.r{right:2%;transform:rotate(7deg);top:2%;z-index:2}
+.orn{font-family:Caladea,serif;color:#B5523B;letter-spacing:.6em;font-size:20px;margin-left:.6em}
+.cover h1{font-size:clamp(42px,11vw,62px);margin:18px 0 14px}
+.cover p{color:var(--muted);font-size:18px;margin:0 auto;max-width:30ch}
+.since{margin-top:20px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.startsearch{display:flex;gap:10px;margin:34px 0 6px}
+.startsearch input{flex:1;height:52px;border:1px solid var(--line);border-radius:14px;padding:0 16px;background:var(--paper);font-size:17px}
+.startsearch .btn{height:52px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0 18px}
+@media(min-width:680px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{position:relative;overflow:hidden;border-radius:20px;background:var(--c);color:#fff;padding:18px 16px 16px;min-height:132px;text-decoration:none;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+.tile .L{position:absolute;right:12px;top:-8px;font-family:Caladea,serif;font-weight:700;font-size:96px;opacity:.22;line-height:1}
+.tile b{font-family:Caladea,serif;font-size:22px;line-height:1.1;position:relative}
+.tile span{font-size:14px;opacity:.92;margin-top:4px;position:relative}
+.tile:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.alllink{display:flex;justify-content:center;margin:6px 0 30px}
+.band{margin:0 calc(-1 * max(4vw,16px)) 0;padding:18px max(4vw,16px) 26px;background:var(--c);color:#fff;position:relative;overflow:hidden}
+@media(min-width:800px){.band{margin:0;border-radius:0 0 22px 22px}}
+.band .back{color:rgba(255,255,255,.88)}
+.band .L{position:absolute;right:max(4vw,16px);top:4px;font-family:Caladea,serif;font-weight:700;font-size:120px;line-height:1;opacity:.2}
+.band h1{color:#fff;font-size:clamp(34px,8vw,48px);margin:10px 0 6px;position:relative}
+.band .kicker{color:rgba(255,255,255,.85)}
+.band .meta,.band .meta b{color:#fff}.band .meta b{opacity:.75}
+.band .sub{opacity:.9;font-size:15px}
+.band .pill{background:rgba(255,255,255,.95)}
+.rband{margin-bottom:26px;border-bottom:0}
+.bar{padding:14px 0 10px}
+.row{grid-template-columns:58px 1fr;gap:14px;padding:16px 0;min-height:74px}
+.row .nr{background:var(--c);color:#fff;border-radius:10px;height:36px;display:grid;place-items:center;font-size:14px}
+.row .t{font-size:18px}
+.row .tab{display:none}
+.row .s{font-size:14px}
+.kap{margin:34px 0 4px;padding-bottom:8px;border-bottom-width:3px}
+.kap h2{font-size:26px}
+.card{padding:20px;margin:26px 0;border-radius:18px}
+.cols{gap:30px}
+.zut li{padding:10px 0}
+.steps li{padding-bottom:20px;line-height:1.8}
+.box{padding:10px 14px;margin:16px 0;background:var(--soft);border-radius:0 10px 10px 0}
+.f{gap:18px}
+.filebtn{display:inline-flex;align-items:center;cursor:pointer}
+.photo{border-radius:18px;max-height:460px}
+@media(max-width:600px){.row{grid-template-columns:52px 1fr}}
+@media(prefers-reduced-motion:no-preference){.view{animation:fade .18s ease-out}@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}}
+
+/* ---- extern: Anmeldung, iPhone-Ränder ---- */
+body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.bar{top:env(safe-area-inset-top)}
+.login{max-width:420px;margin:30px auto 10px;text-align:left}
+.login .f{margin:0}
+.login h3{font-size:22px}
+.out{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:14px;min-height:44px}
+</style>
+</head>
+<body>
+<div class="stripes" id="stripes"></div>
+<main class="wrap">
+  <section id="v-start" class="view">
+    <div class="cover">
+      <div class="pics hidden" id="pics" aria-label="Mattis und Jana">
+        <img class="pic l" id="picM" alt="Mattis">
+        <img class="pic r" id="picJ" alt="Jana">
+      </div>
+      <div class="orn">✻ ✻ ✻</div>
+      <h1>Mattis &amp; Janas<br>Kochbuch</h1>
+      <p>Unsere Lieblingsrezepte – und die von Familie und Freunden.</p>
+      <div class="since">Begonnen im November 2026</div>
+    </div>
+    <div class="card login hidden" id="loginCard">
+      <h3 class="serif">Anmelden</h3>
+      <p class="note" style="margin:0 0 12px">Einmal pro Gerät anmelden – danach bleibt ihr angemeldet.</p>
+      <form class="f" id="loginForm" novalidate>
+        <label>E-Mail<input type="email" name="email" autocomplete="username" inputmode="email" required></label>
+        <label>Passwort<input type="password" name="password" autocomplete="current-password" required></label>
+        <div class="err" id="loginErr"></div>
+        <div><button class="btn" type="submit" id="loginBtn">Anmelden</button></div>
+      </form>
+    </div>
+    <div id="startMain" class="hidden">
+      <div class="startsearch">
+        <input id="sq" type="search" placeholder="Rezept oder Zutat suchen …" aria-label="Suchen" autocomplete="off">
+        <button class="btn" id="addBtn2" type="button">+ Rezept</button>
+      </div>
+      <div class="tiles" id="tiles"></div>
+      <div class="alllink"><a class="btn ghost" href="#alle" style="display:inline-flex;align-items:center;text-decoration:none">Alle Rezepte von A bis Z</a></div>
+      <p style="text-align:center"><button class="out" type="button" id="logout">Abmelden</button></p>
+    </div>
+    <p class="note" id="status2" style="text-align:center"></p>
+  </section>
+  <section id="v-home" class="view hidden">
+    <div id="listHead"></div>
+    <div class="bar">
+      <div class="search">
+        <input id="q" type="search" placeholder="Rezept, Zutat oder Name suchen …" aria-label="Suchen" autocomplete="off">
+        <button class="btn" id="addBtn" type="button">+ Rezept</button>
+      </div>
+      <div class="chips" id="kapChips" aria-label="Kapitel"></div>
+      <div class="chips" id="tagChips" aria-label="Filter"></div>
+    </div>
+    <p class="note" id="status"></p>
+    <div id="list"></div>
+  </section>
+  <section id="v-rec" class="view hidden"></section>
+  <section id="v-form" class="view hidden"></section>
+  <section id="v-sorte" class="view hidden"></section>
+</main>
+<div class="stripes" id="stripes2"></div>
+
+<script id="data" type="application/json">{"kapitel": [{"code": "S", "name": "Suppen & Salate", "color": "#5E8C61"}, {"code": "N", "name": "Nudeln & Co.", "color": "#C8963E"}, {"code": "P", "name": "Pfanne & Topf", "color": "#B5523B"}, {"code": "O", "name": "Aus dem Ofen", "color": "#7A5C8E"}, {"code": "H", "name": "Auf die Hand", "color": "#3F7C8C"}, {"code": "D", "name": "Dips & Soßen", "color": "#6B7F3A"}, {"code": "B", "name": "Süßes & Gebackenes", "color": "#C0607A"}, {"code": "G", "name": "Getränke", "color": "#7B5B45"}], "rezepte": [{"nr": "S-01", "kap": "S", "titel": "Zucchini Suppe", "von": "", "quelleName": "Maria, es schmeckt mir", "portionen": "4 Portionen", "zeit": "30 Min.", "ofen": "", "zutaten": [{"g": "", "items": ["1 Zwiebel", "1 Knoblauchzehe", "1 mittelgroße Kartoffel (ca. 100 g)", "400 g Zucchini", "2 EL Olivenöl", "1 EL Butter", "500 ml Gemüsebrühe", "150 ml Sahne", "Salz, Pfeffer, Muskat", "1 Prise Zucker", "½–1 EL Zitronensaft"]}, {"g": "Zum Servieren", "items": ["1 kleine Handvoll Petersilie", "20 g Parmesan, gehobelt", "2 EL Olivenöl", "Croûtons (optional)"]}], "schritte": ["1 Zwiebel und 1 Knoblauchzehe schälen und fein würfeln. 1 Kartoffel (ca. 100 g) schälen und grob raspeln.", "2 EL Olivenöl und 1 EL Butter im Topf erhitzen, Zwiebel und Knoblauch glasig dünsten, die Kartoffel kurz mitdünsten.", "Mit 500 ml Gemüsebrühe ablöschen, aufkochen und ca. 5 Min. köcheln lassen.", "400 g Zucchini längs vierteln, in ca. 1 cm große Würfel schneiden, dazugeben und weitere 10 Min. köcheln.", "Topf vom Herd nehmen, 150 ml Sahne einrühren und alles fein pürieren.", "Mit Salz, Pfeffer, Muskat, 1 Prise Zucker und ½–1 EL Zitronensaft abschmecken.", "Vor dem Servieren nochmals aufschäumen, mit 1 Handvoll gehackter Petersilie und 20 g Parmesan bestreuen, mit 2 EL Olivenöl beträufeln, nach Wunsch Croûtons dazu."], "tipps": ["Kleine Zucchini haben weniger Kerne und mehr Aroma.", "Zum Einfrieren ohne Sahne einfrieren, Sahne nach dem Aufwärmen einrühren."], "notiz": "", "quelle": "https://www.mariaesschmecktmir.com/zucchinisuppe-rezept/", "tags": ["v", "s"]}, {"nr": "S-02", "kap": "S", "titel": "Linsen-Salat", "von": "", "quelleName": "Emmi kocht einfach", "portionen": "4 Portionen", "zeit": "25 Min.", "ofen": "", "zutaten": [{"g": "Salat", "items": ["170 g Berglinsen (getrocknet)", "1 kleine Möhre (ca. 70 g)", "1 Stange Staudensellerie (ca. 100 g)", "½ Bund Petersilie (ca. 25 g)", "einige Minzblätter", "1 kleine rote Spitzpaprika (ca. 80 g)", "4 Frühlingszwiebeln", "⅓ Salatgurke (ca. 150 g)"]}, {"g": "Dressing", "items": ["5 EL Olivenöl", "2 EL weißer Balsamico", "2 TL Zitronensaft", "½ TL abgeriebene Zitronenschale (bio)", "1–1½ TL Salz", "½ TL mittelscharfer Senf", "½ TL Honig", "½ TL Kreuzkümmel, gemahlen"]}], "schritte": ["170 g Berglinsen im Sieb abspülen und in reichlich Wasser ohne Deckel 15–20 Min. leise köcheln lassen.", "Dressing: 5 EL Olivenöl, 2 EL weißen Balsamico, 2 TL Zitronensaft, ½ TL Zitronenschale, 1–1½ TL Salz, ½ TL Senf, ½ TL Honig und ½ TL Kreuzkümmel in einer großen Schüssel verrühren.", "½ Bund Petersilie und einige Minzblätter fein hacken. 1 Möhre schälen, ⅓ Gurke entkernen, 1 Stange Sellerie und 1 Spitzpaprika putzen – alles klein würfeln. 4 Frühlingszwiebeln in feine Ringe schneiden.", "Gemüse und Kräuter zum Dressing geben.", "Linsen abgießen, kalt abschrecken, vollständig abkühlen lassen und untermischen. Abschmecken.", "Sofort servieren oder bis zum nächsten Tag durchziehen lassen."], "tipps": ["Berglinsen oder Belugalinsen nehmen – Tellerlinsen zerfallen.", "Mit gewürfeltem Feta wird’s vegetarisch-herzhafter."], "notiz": "", "quelle": "https://emmikochteinfach.de/linsensalat/", "tags": ["v", "s"]}, {"nr": "S-03", "kap": "S", "titel": "Couscous Salat", "von": "", "quelleName": "", "portionen": "4 Portionen", "zeit": "25 Min.", "ofen": "", "zutaten": [{"g": "Salat", "items": ["250 g Couscous", "250 ml heiße Gemüsebrühe", "1 Salatgurke", "250 g Kirschtomaten", "1 rote Paprika", "4 Frühlingszwiebeln", "1 Bund glatte Petersilie", "½ Bund Minze", "200 g Feta (optional)"]}, {"g": "Dressing", "items": ["Saft von 1 Zitrone", "5 EL Olivenöl", "½ TL Kreuzkümmel", "Salz, Pfeffer"]}], "schritte": ["250 g Couscous in eine Schüssel geben, mit 250 ml heißer Gemüsebrühe übergießen, abdecken und 10 Min. quellen lassen. Mit einer Gabel auflockern und abkühlen lassen.", "1 Gurke, 250 g Kirschtomaten und 1 Paprika klein würfeln, 4 Frühlingszwiebeln in Ringe schneiden, 1 Bund Petersilie und ½ Bund Minze fein hacken.", "Saft von 1 Zitrone, 5 EL Olivenöl, ½ TL Kreuzkümmel, Salz und Pfeffer verrühren.", "Alles mit dem Couscous mischen, nach Wunsch 200 g Feta darüberbröseln und mind. 15 Min. ziehen lassen. Nochmals abschmecken."], "tipps": ["Schmeckt am nächsten Tag noch besser – ideal zum Mitnehmen oder Grillen."], "notiz": "", "quelle": "", "tags": ["v", "s"]}, {"nr": "S-04", "kap": "S", "titel": "Erfrischender Sommersalat mit Wassermelone und Rucola", "von": "", "quelleName": "Chefkoch", "portionen": "4 Portionen", "zeit": "15 Min.", "ofen": "", "zutaten": [{"g": "Salat", "items": ["4 EL Kürbiskerne", "800 g Wassermelone", "250 g Mozzarella", "160 g Rucola"]}, {"g": "Marinade", "items": ["Salz", "Pfeffer aus der Mühle", "2 TL Honig", "4 EL weißer Balsamico", "4 EL Öl"]}], "schritte": ["4 EL Kürbiskerne in einer Pfanne ohne Fett rösten und abkühlen lassen.", "800 g Wassermelone würfeln oder mit einem Melonenausstecher Kugeln ausstechen. 250 g Mozzarella würfeln.", "160 g Rucola putzen, waschen, auf Küchenpapier trocknen und ggf. kleiner zupfen.", "Aus Salz, Pfeffer, 2 TL Honig, 4 EL weißem Balsamico und 4 EL Öl eine Marinade rühren, abschmecken und alles miteinander vermischen. Mit den Kürbiskernen bestreuen."], "tipps": [], "notiz": "", "quelle": "https://www.chefkoch.de/rezepte/2137301343548812/", "tags": ["v", "s"]}, {"nr": "S-05", "kap": "S", "titel": "Kichererbsensalat mit getrockneten Tomaten und Feta", "von": "", "quelleName": "Chefkoch", "portionen": "4 Portionen", "zeit": "15 Min. + mind. 30 Min. Ziehen", "ofen": "", "zutaten": [{"g": "Salat", "items": ["2 kleine Dosen Kichererbsen", "2 kleine Zwiebeln", "2 Handvoll getrocknete Tomaten", "140 g Feta", "2 Handvoll glatte Petersilie"]}, {"g": "Dressing", "items": ["8 EL Olivenöl", "2 Bio-Zitronen", "2 Knoblauchzehen", "2 TL Sambal Oelek (oder andere Chilipaste)", "Salz, Pfeffer"]}], "schritte": ["2 kleine Dosen Kichererbsen abtropfen lassen und abspülen. 2 kleine Zwiebeln in dünne Halbringe schneiden, 2 Handvoll getrocknete Tomaten und 140 g Feta würfeln, 2 Handvoll Petersilie hacken.", "Alles in einer Schüssel mischen. Etwas Schale von 2 Bio-Zitronen darüberreiben, dann die Zitronen auspressen.", "8 EL Olivenöl, 4–6 EL Zitronensaft und 2 gepresste Knoblauchzehen zu einem Dressing verrühren und unter den Salat mischen.", "Mit 2 TL Sambal Oelek, Salz und Pfeffer abschmecken und mind. 30 Min. ziehen lassen. Danach ggf. nachwürzen."], "tipps": ["Passt zu Brot, Grillfleisch oder Grillfisch."], "notiz": "", "quelle": "", "tags": ["v"]}, {"nr": "S-06", "kap": "S", "titel": "Bunter mediterraner Nudelsalat", "von": "", "quelleName": "Chefkoch", "portionen": "4 Portionen", "zeit": "20 Min.", "ofen": "", "zutaten": [{"g": "Salat", "items": ["250 g Nudeln (z. B. Farfalle)", "50 g Pinienkerne", "25 g Rucola", "100 g getrocknete Tomaten in Öl", "125 g Mozzarella", "1 Pck. Gewürzsalz für Nudelsalat (Chefkoch × Ostmann) – ersatzweise Salz, Pfeffer, getr. italienische Kräuter"]}, {"g": "Dressing", "items": ["5 EL Olivenöl", "3 EL Balsamico", "1 TL Senf", "1 TL Honig"]}], "schritte": ["250 g Nudeln nach Packungsanweisung kochen und abtropfen lassen.", "5 EL Olivenöl, 3 EL Balsamico, 1 TL Senf und 1 TL Honig mit 1 Pck. Gewürzsalz (oder Salz, Pfeffer und Kräutern) verrühren und mit den Nudeln mischen.", "100 g getrocknete Tomaten und 125 g Mozzarella in Stücke schneiden. 50 g Pinienkerne in einer Pfanne ohne Fett rösten.", "Tomaten, Mozzarella und Pinienkerne unter die Nudeln mischen.", "Zum Schluss 25 g gehackten Rucola unterheben."], "tipps": [], "notiz": "", "quelle": "https://www.chefkoch.de/rezepte/4370771744365748/", "tags": ["v", "s"]}, {"nr": "N-01", "kap": "N", "titel": "Scharfe Knoblauch Spaghetti", "von": "", "quelleName": "Marion’s Kitchen", "portionen": "4 Portionen", "zeit": "20 Min.", "ofen": "", "zutaten": [{"g": "Knoblauchöl", "items": ["8 EL Olivenöl (nativ extra)", "12 Knoblauchzehen, in feinen Scheiben"]}, {"g": "Pasta & Soße", "items": ["400 g Spaghetti oder Linguine", "150 g ungesalzene Butter", "8 Knoblauchzehen, fein gehackt", "2 TL Chiliflocken", "5 EL Sojasoße", "5 EL Austernsoße", "6 EL fein geriebener Parmesan + etwas zum Servieren", "4 EL Frühlingszwiebelringe"]}], "schritte": ["Knoblauchöl: 8 EL Olivenöl und 12 Knoblauchzehen in Scheiben in einem kleinen Topf bei mittlerer Hitze 2–3 Min. erhitzen, bis die Ränder gerade golden werden. Sofort in eine hitzefeste Schüssel umfüllen (gart nach).", "400 g Spaghetti in kräftig gesalzenem Wasser al dente kochen. Vor dem Abgießen ca. 500 ml Nudelwasser auffangen.", "Währenddessen 150 g Butter mit 8 gehackten Knoblauchzehen und 2 TL Chiliflocken in einer großen Pfanne schmelzen – der Knoblauch soll weich werden, aber nicht bräunen. 5 EL Sojasoße und 5 EL Austernsoße zugeben, 1 Min. köcheln, vom Herd nehmen.", "Abgegossene Nudeln in die Soße geben und bei Hitze 3–4 Min. schwenken, bis die Soße sämig glänzt. 6 EL Parmesan unterrühren, bei Bedarf etwas Nudelwasser dazu.", "Mit Knoblauchöl und -chips, 4 EL Frühlingszwiebelringen und extra Parmesan servieren."], "tipps": ["Vorsicht mit Salz: Soja- und Austernsoße sind schon sehr salzig.", "Passt gut mit Garnelen, Hähnchen oder knusprigem Speck obendrauf."], "notiz": "", "quelle": "https://www.marionskitchen.com/spicy-garlic-butter-linguini/", "tags": ["s"]}, {"nr": "N-02", "kap": "N", "titel": "Mamas Schinkennudeln", "von": "Mama", "quelleName": "", "portionen": "4 Portionen", "zeit": "25 Min.", "ofen": "", "zutaten": [{"g": "", "items": ["500 g Nudeln", "ca. 80 g Butter", "1–2 Knoblauchzehen", "ca. ½ Päckchen H-Sahne (ca. 100 ml)", "50 g geriebener Parmesan", "200 g gekochter Schinken, gewürfelt", "wenn gewünscht: 3 Eier"]}], "schritte": ["500 g Nudeln ca. 12 Min. kochen, abgießen und im Sieb zur Seite stellen.", "Im selben Topf ca. 80 g Butter schmelzen, 1–2 geschnittene Knoblauchzehen darin kurz anbräunen lassen.", "Wenn gewünscht: 3 verquirlte Eier dazugeben und stocken lassen.", "Ca. ½ Päckchen H-Sahne (ca. 100 ml) dazugeben, danach die Nudeln wieder in den Topf.", "Zum Schluss 200 g Schinkenwürfel und 50 g Parmesan unterheben."], "tipps": [], "notiz": "", "quelle": "", "tags": ["s"]}, {"nr": "N-03", "kap": "N", "titel": "Gorgonzola-Spinat-Nudeln", "von": "", "quelleName": "", "portionen": "4 Portionen", "zeit": "25 Min.", "ofen": "", "zutaten": [{"g": "", "items": ["500 g Nudeln (z. B. Penne oder Tagliatelle)", "300 g frischer Blattspinat (oder 450 g TK)", "200 g Gorgonzola", "200 ml Sahne", "1 Zwiebel", "1 Knoblauchzehe", "1 EL Butter", "Salz, Pfeffer, Muskat", "30 g Walnüsse (optional)"]}], "schritte": ["500 g Nudeln in Salzwasser bissfest kochen. Etwas Nudelwasser auffangen.", "1 Zwiebel und 1 Knoblauchzehe fein würfeln und in 1 EL Butter glasig dünsten.", "200 ml Sahne angießen, 200 g Gorgonzola in Stücken dazugeben und unter Rühren schmelzen lassen.", "300 g Spinat unterheben und zusammenfallen lassen. Mit Pfeffer und Muskat würzen, nur vorsichtig salzen.", "Nudeln untermischen, bei Bedarf mit Nudelwasser verdünnen. Nach Wunsch mit 30 g gerösteten Walnüssen bestreuen."], "tipps": [], "notiz": "", "quelle": "", "tags": ["v", "s"]}, {"nr": "N-04", "kap": "N", "titel": "Spaghetti-Bolognese", "von": "", "quelleName": "", "portionen": "4 Portionen", "zeit": "1 Std. 15 Min.", "ofen": "", "zutaten": [{"g": "Soße", "items": ["500 g Rinderhack (oder gemischt)", "1 Zwiebel", "1 Möhre", "1 Stange Staudensellerie", "2 Knoblauchzehen", "2 EL Olivenöl", "2 EL Tomatenmark", "150 ml Rotwein (oder Brühe)", "800 g stückige Tomaten (2 Dosen)", "1 TL Oregano", "1 Lorbeerblatt", "1 Prise Zucker", "Salz, Pfeffer"]}, {"g": "Außerdem", "items": ["500 g Spaghetti", "Parmesan zum Servieren"]}], "schritte": ["1 Zwiebel, 1 Möhre, 1 Stange Sellerie und 2 Knoblauchzehen sehr fein würfeln.", "2 EL Öl erhitzen, 500 g Hack darin krümelig und kräftig anbraten. Gemüse dazugeben und 5 Min. mitbraten.", "2 EL Tomatenmark kurz mitrösten, mit 150 ml Rotwein ablöschen und einkochen lassen.", "800 g Tomaten, 1 TL Oregano und 1 Lorbeerblatt zugeben, mit Salz, Pfeffer und 1 Prise Zucker würzen. Zugedeckt bei kleiner Hitze mind. 45 Min. köcheln, gelegentlich umrühren.", "500 g Spaghetti bissfest kochen. Lorbeer entfernen, Soße abschmecken und mit Parmesan servieren."], "tipps": ["Je länger die Soße köchelt, desto besser – gern doppelte Menge kochen und einfrieren."], "notiz": "", "quelle": "", "tags": []}, {"nr": "N-05", "kap": "N", "titel": "Mattis Carbonara", "von": "", "quelleName": "", "portionen": "4 Portionen", "zeit": "20 Min.", "ofen": "", "zutaten": [{"g": "", "items": ["400 g Spaghetti", "150 g Guanciale oder Pancetta (alternativ Speck)", "4 Eigelb + 1 Ei", "80 g Pecorino oder Parmesan, fein gerieben", "frisch gemahlener schwarzer Pfeffer", "Salz (fürs Nudelwasser)"]}], "schritte": ["400 g Spaghetti in Salzwasser al dente kochen, ca. 200 ml Nudelwasser auffangen.", "150 g Guanciale in Streifen schneiden und in einer großen Pfanne ohne Öl knusprig auslassen. Pfanne vom Herd nehmen.", "4 Eigelb, 1 Ei, 80 g Pecorino und reichlich Pfeffer verrühren.", "Nudeln in die Pfanne geben und mit dem Fett vermischen. Kurz abkühlen lassen, dann die Eimasse mit etwas Nudelwasser unterrühren, bis eine cremige Soße entsteht.", "Sofort mit extra Käse und Pfeffer servieren."], "tipps": ["Die Pfanne darf nicht mehr auf der heißen Platte stehen – sonst wird aus der Soße Rührei.", "Klassisch ohne Sahne."], "notiz": "", "quelle": "", "tags": ["s"]}, {"nr": "N-06", "kap": "N", "titel": "Veganes Nudel-Schinken-Gratin mit Brokkoli", "von": "", "quelleName": "Zucker&Jagdwurst", "portionen": "4 Portionen", "zeit": "55 Min.", "ofen": "200 °C Ober-/Unterhitze, 10–15 Min.", "zutaten": [{"g": "", "items": ["600 g Röhrennudeln (z. B. Rigatoni)", "400 g Räuchertofu", "1 Brokkoli", "2 Zwiebeln", "600 ml Pflanzendrink", "500 ml pflanzliche Sahne", "500 ml Wasser", "400 g veganer Reibekäse", "4 EL vegane Butter", "Pflanzenöl zum Braten", "Sojasoße", "Salz, Pfeffer, Muskat", "Schnittlauch zum Servieren"]}], "schritte": ["400 g Räuchertofu würfeln, 1 Brokkoli in kleine Röschen teilen, 2 Zwiebeln fein würfeln.", "Tofu in etwas Öl 3–4 Min. anbraten, einen Schuss Sojasoße dazu und 1–2 Min. knusprig braten. Beiseitestellen.", "Brokkoli ca. 2 Min. in Salzwasser blanchieren, kalt abschrecken.", "4 EL vegane Butter im großen Topf schmelzen, Zwiebeln glasig dünsten. 600 ml Pflanzendrink, 500 ml pflanzliche Sahne und 500 ml Wasser zugeben, salzen, aufkochen.", "600 g Nudeln direkt in der Flüssigkeit al dente garen. Ofen auf 200 °C vorheizen.", "Ca. 300 g der 400 g Reibekäse einrühren, bis er geschmolzen ist. Mit Salz, Pfeffer und Muskat abschmecken, Brokkoli und Tofu unterheben.", "In eine gefettete Auflaufform füllen, restlichen Käse darüberstreuen und 10–15 Min. überbacken. Mit Schnittlauch servieren."], "tipps": ["Den Käse für obendrauf mit etwas Öl mischen – dann schmilzt er besser."], "notiz": "", "quelle": "https://www.zuckerjagdwurst.com/de/rezepte/veganes-nudel-schinken-gratin-mit-brokkoli", "tags": ["vg"]}, {"nr": "N-07", "kap": "N", "titel": "Gnocchi Pfanne", "von": "", "quelleName": "cuisini", "portionen": "4 Portionen", "zeit": "25 Min.", "ofen": "", "zutaten": [{"g": "", "items": ["600 g Gnocchi (Kühlregal)", "200 g Kochsahne", "50 g Babyspinat", "10 kleine Tomaten", "1 rote Zwiebel", "1 Knoblauchzehe", "1 EL Tomatenmark", "1 EL Butter", "5 EL Wasser", "etwas Parmesan", "Salz, Pfeffer"]}], "schritte": ["1 rote Zwiebel fein würfeln, 1 Knoblauchzehe schälen, 10 Tomaten halbieren.", "1 EL Butter bei mittlerer Hitze schmelzen, Zwiebel andünsten. 600 g Gnocchi zugeben und bei hoher Hitze kurz mitbraten.", "Hitze reduzieren, Knoblauch dazupressen und 1 EL Tomatenmark einrühren.", "Mit 200 g Kochsahne ablöschen, 5 EL Wasser einrühren und bei kleiner Hitze köcheln, bis die Gnocchi gar sind (10–15 Min.).", "Mit Salz und Pfeffer abschmecken, 50 g Spinat und die Tomaten unterheben und nur kurz erwärmen.", "Mit frisch geriebenem Parmesan servieren."], "tipps": ["Champignons, Paprika oder Zucchini passen gut dazu.", "Statt Wasser geht auch Gemüsebrühe."], "notiz": "", "quelle": "https://www.cuisini-blog.de/gnocchi-pfanne/", "tags": ["v", "s"]}, {"nr": "N-08", "kap": "N", "titel": "Schupfnudeln mit Sauerkraut", "von": "", "quelleName": "Gaumenfreundin", "portionen": "4 Portionen", "zeit": "25 Min.", "ofen": "", "zutaten": [{"g": "", "items": ["ca. 650 g Schupfnudeln (Kühlregal)", "1 Zwiebel", "3 EL Butter", "100 g Speckwürfel", "ca. 450 g Sauerkraut", "1 EL Zucker", "130 ml Gemüsebrühe", "130 ml Apfelsaft", "Salz, Pfeffer, Muskat", "Petersilie zum Servieren"]}], "schritte": ["1 Zwiebel fein würfeln.", "1½ EL Butter in einer großen Pfanne erhitzen und 650 g Schupfnudeln rundum goldbraun braten. Herausnehmen.", "Restliche 1½ EL Butter schmelzen, Zwiebel und 100 g Speck ca. 3 Min. anbraten. 450 g Sauerkraut zugeben und 3 Min. mitbraten. Mit 1 EL Zucker bestreuen und kurz karamellisieren.", "130 ml Brühe und 130 ml Apfelsaft angießen und ca. 5 Min. köcheln lassen.", "Schupfnudeln unterheben, mit Salz, Pfeffer und Muskat abschmecken und mit Petersilie servieren."], "tipps": ["Mit geriebenem Käse bestreuen und bei 180 °C ca. 10 Min. überbacken.", "Ohne Speck wird’s vegetarisch."], "notiz": "", "quelle": "https://www.gaumenfreundin.de/schupfnudeln-mit-sauerkraut/", "tags": ["s"]}, {"nr": "N-09", "kap": "N", "titel": "Frischkäse-Sahne-Schupfnudeln", "von": "", "quelleName": "", "portionen": "4 Portionen", "zeit": "30 Min.", "ofen": "", "zutaten": [{"g": "", "items": ["800 g Schupfnudeln", "400 g Hähnchenbrust", "250 g Pilze (z. B. Champignons)", "1 Zwiebel", "100 ml Sahne", "80 g Frischkäse", "2 EL Öl zum Braten", "Salz, Pfeffer", "Rosmarin (1 TL getr. oder 1 Zweig)"]}], "schritte": ["800 g Schupfnudeln in 1 EL Öl anbraten, dann aus der Pfanne nehmen.", "400 g Hähnchen in Streifen schneiden und in 1 EL Öl anbraten, bis es durch ist, dann aus der Pfanne nehmen.", "250 g Pilze in Scheiben und 1 Zwiebel gewürfelt anbraten, dann 100 ml Sahne und 80 g Frischkäse dazu und cremig rühren.", "Hähnchen und Schupfnudeln wieder dazugeben.", "Mit Pfeffer, Salz und Rosmarin (1 TL getr.) abschmecken."], "tipps": ["Für 4 Portionen wird die Soße mit 100 ml Sahne / 80 g Frischkäse eher knapp – bei Bedarf Menge verdoppeln."], "notiz": "", "quelle": "", "tags": ["s"]}, {"nr": "N-10", "kap": "N", "titel": "Maultaschen mit Zwiebeln", "von": "", "quelleName": "", "portionen": "4 Portionen", "zeit": "25 Min.", "ofen": "", "zutaten": [{"g": "", "items": ["8–12 Maultaschen (ca. 800 g)", "3 Zwiebeln", "2 EL Butter", "1 EL Öl", "2 Eier (optional)", "Salz, Pfeffer", "½ Bund Schnittlauch"]}], "schritte": ["8–12 Maultaschen (ca. 800 g) in ca. 1,5 cm breite Streifen schneiden. 3 Zwiebeln halbieren und in Streifen schneiden.", "1 EL Öl und 1 EL Butter erhitzen, Zwiebeln bei mittlerer Hitze ca. 8 Min. goldbraun schmelzen lassen. Herausnehmen.", "1 EL Butter in die Pfanne geben, Maultaschen von beiden Seiten knusprig anbraten.", "Zwiebeln wieder zugeben. Nach Wunsch 2 verquirlte Eier darübergießen und stocken lassen.", "Salzen, pfeffern und mit ½ Bund Schnittlauch bestreut servieren."], "tipps": ["Klassisch mit Kartoffelsalat oder grünem Salat.", "Alternativ geschmälzt: Maultaschen in Brühe ziehen lassen und mit den gebräunten Zwiebeln servieren."], "notiz": "", "quelle": "", "tags": ["s"]}, {"nr": "P-01", "kap": "P", "titel": "Bowl mit Erdnusssauce", "von": "", "quelleName": "Bianca Zapatka (Erdnusssauce)", "portionen": "4 Portionen", "zeit": "35 Min.", "ofen": "", "zutaten": [{"g": "Erdnusssauce", "items": ["65 g cremige Erdnussbutter", "2 EL Sojasoße", "2 EL Ahornsirup", "1–2 EL Reisessig", "1 EL Sesamöl", "1 große Knoblauchzehe", "1 TL frisch geriebener Ingwer", "2 TL Sriracha oder Sambal Oelek", "Saft von 1 Limette", "Wasser oder Kokosmilch nach Bedarf"]}, {"g": "Bowl", "items": ["250 g Reis (z. B. Jasmin)", "400 g fester Tofu", "1 EL Speisestärke", "2 EL Sojasoße, Öl zum Braten", "2 Möhren", "1 Salatgurke", "¼ Rotkohl", "250 g Edamame oder 1 Brokkoli", "3 Frühlingszwiebeln", "Sesam, gehackte Erdnüsse, Koriander, Limettenspalten"]}], "schritte": ["250 g Reis nach Packungsanweisung kochen.", "400 g Tofu auspressen, würfeln, in 1 EL Speisestärke wenden und in Öl rundum knusprig braten. Zum Schluss mit 2 EL Sojasoße ablöschen.", "2 Möhren in feine Streifen, 1 Gurke in Scheiben, ¼ Rotkohl fein schneiden. 250 g Edamame bzw. 1 Brokkoli kurz garen. 3 Frühlingszwiebeln in Ringe schneiden.", "Sauce: 65 g Erdnussbutter, 2 EL Sojasoße, 2 EL Ahornsirup, 1–2 EL Reisessig, 1 EL Sesamöl, 1 gepresste Knoblauchzehe, 1 TL Ingwer, 2 TL Sriracha und den Saft von 1 Limette glatt rühren. Mit Wasser oder Kokosmilch auf die gewünschte Dicke bringen.", "Reis, Tofu und Gemüse in Schalen anrichten, Sauce darübergeben und mit Sesam, Erdnüssen, Koriander und Limette toppen."], "tipps": ["Die Sauce hält sich im Glas ca. 1 Woche im Kühlschrank."], "notiz": "", "quelle": "https://biancazapatka.com/de/die-beste-erdnusssauce/", "tags": ["vg"]}, {"nr": "P-02", "kap": "P", "titel": "Chili", "von": "", "quelleName": "Chefkoch (Chili con Carne)", "portionen": "4 Portionen", "zeit": "50 Min.", "ofen": "", "zutaten": [{"g": "", "items": ["2 EL Öl zum Braten", "800 g Rinderhack (oder halb Rind, halb Schwein)", "2 mittelgroße Zwiebeln", "1 orange Paprika", "2 EL Tomatenmark (2-fach konz.)", "3 Knoblauchzehen", "1 große Dose stückige Tomaten (ca. 800 g)", "Salz, Pfeffer", "1 Prise Zucker", "1 TL Paprikapulver", "1 TL Chilipulver (oder Cayennepfeffer)", "6 Spritzer Tabasco (oder andere Würzsoße)", "500 ml Rinder- oder Gemüsebrühe", "1 kleine Dose Kidneybohnen (480 g)", "1 kleine Dose Mais (200 g)"]}, {"g": "Zum Servieren", "items": ["1 Becher Schmand", "1 Bund Petersilie"]}], "schritte": ["2 EL Öl in einem großen Topf stark erhitzen. 800 g Hack hineingeben, kurz liegen lassen, dann zerkleinern und rundum anbraten. Sobald Röstaromen entstehen, Hitze etwas reduzieren.", "2 Zwiebeln würfeln und zugeben. 1 Paprika in ca. 1 cm große Würfel schneiden und untermischen.", "In der Topfmitte Platz schaffen, 2 EL Tomatenmark darin kurz anrösten, alles vermengen und etwas köcheln lassen.", "3 Knoblauchzehen fein würfeln und mit 800 g Tomaten, Salz, Pfeffer, 1 Prise Zucker, 1 TL Paprikapulver, 1 TL Chilipulver und 6 Spritzern Tabasco unterrühren. Chili und Tabasco erst vorsichtig dosieren, nach der Kochzeit nachwürzen.", "Mit etwas von den 500 ml Brühe auffüllen und bei mittlerer Hitze 30–45 Min. kochen. Wenn die Flüssigkeit verkocht ist, immer wieder Brühe nachgießen.", "Kurz vor Ende 480 g Kidneybohnen und 200 g Mais gründlich abspülen, zugeben und nur wenige Minuten mitgaren. Nochmals abschmecken.", "Nach Wunsch mit 1 Becher Schmand und 1 Bund gehackter Petersilie servieren."], "tipps": ["Dazu Baguette, Tortillas oder Nachos.", "Andere Note: 1 TL Kreuzkümmel, 1 EL dunkles Kakaopulver oder ein doppelter Espresso.", "Vegetarisch: 200 g rohe Linsen statt Hack – Zubereitung bleibt gleich."], "notiz": "", "quelle": "https://www.chefkoch.de/rezepte/1578671265353584/Chili-con-Carne.html", "tags": []}, {"nr": "P-03", "kap": "P", "titel": "Cashew Gemüse Pfanne", "von": "", "quelleName": "Zucker&Jagdwurst", "portionen": "4 Portionen", "zeit": "30 Min.", "ofen": "", "zutaten": [{"g": "Gemüsepfanne", "items": ["400 g Brokkoli", "1 Paprika", "1 Pak Choi", "1 rote Zwiebel", "200 g Cashewkerne", "Pflanzenöl zum Braten"]}, {"g": "Soße", "items": ["35 g Ingwer", "2 Knoblauchzehen", "1 rote Chilischote", "75 ml Sojasoße", "2 EL Agavendicksaft", "2 EL Reisessig (oder Apfelessig)", "75 ml Wasser", "1 EL Speisestärke"]}, {"g": "Außerdem", "items": ["250 g Basmatireis", "1 Frühlingszwiebel", "3 EL heller Sesam"]}], "schritte": ["250 g Basmatireis in 500 ml Salzwasser ca. 20 Min. garen.", "400 g Brokkoli in Röschen, 1 Paprika in Streifen, 1 Pak Choi klein schneiden. 1 rote Zwiebel halbieren und in Scheiben schneiden.", "Öl erhitzen, Brokkoli ca. 5 Min. braten. Paprika, Zwiebel und 200 g Cashews zugeben und 8–10 Min. weiterbraten. Pak Choi erst kurz vor Ende zugeben.", "Soße: 35 g Ingwer und 2 Knoblauchzehen fein hacken, 1 Chili in Ringe schneiden, mit 75 ml Sojasoße, 2 EL Agavendicksaft und 2 EL Reisessig verrühren. 1 EL Speisestärke in 75 ml Wasser glatt rühren und zugeben.", "Soße (vorher umrühren) zum Gemüse geben und 2–3 Min. erhitzen. Mit Reis servieren, mit 1 Frühlingszwiebel in Ringen und 3 EL Sesam bestreuen."], "tipps": ["Mit Tofu ergänzen oder statt Reis Udon- oder Reisnudeln nehmen."], "notiz": "", "quelle": "https://www.zuckerjagdwurst.com/de/rezepte/schnelle-cashew-gemuese-pfanne-mit-reis", "tags": ["vg", "s"]}, {"nr": "P-04", "kap": "P", "titel": "Ratatouille", "von": "", "quelleName": "Chefkoch", "portionen": "4 Portionen", "zeit": "1 Std. 5 Min.", "ofen": "", "zutaten": [{"g": "", "items": ["2 Paprikaschoten", "1 Aubergine", "2 Zucchini", "1 rote Zwiebel", "1 Knoblauchzehe", "2 EL Tomatenmark", "100 ml Wasser", "Rosmarin", "Salz, Pfeffer", "2–3 EL Olivenöl zum Braten"]}], "schritte": ["2 Zucchini, 1 rote Zwiebel, 1 Knoblauchzehe und 2 Paprika würfeln. 1 Aubergine erst zum Schluss würfeln, da sie schnell braun wird.", "Wer mag, häutet die Paprika: vierteln, entkernen, 15 Min. bei 200 °C Ober-/Unterhitze in den heißen Ofen, dann die Haut abziehen.", "Gemüse nacheinander in je etwas Olivenöl anbraten: zuerst die Zucchini, herausnehmen. Dann die Paprika, in dieselbe Schüssel geben. Zuletzt die Aubergine mit dem Rosmarin.", "Zwiebel und Knoblauch kurz anbraten. 2 EL Tomatenmark mit 100 ml Wasser zugeben.", "Das angebratene Gemüse zurück in die Pfanne geben, alles kurz erwärmen und mit Salz und Pfeffer abschmecken."], "tipps": ["Vegan. Dazu Baguette, Reis oder als Beilage."], "notiz": "", "quelle": "https://www.chefkoch.de/rezepte/2529801396464538/Ratatouille.html", "tags": ["vg"]}, {"nr": "P-05", "kap": "P", "titel": "Bohnen mit Tomaten und Speck", "von": "", "quelleName": "Madame Cuisine", "portionen": "4 Portionen (als Beilage)", "zeit": "35 Min.", "ofen": "", "zutaten": [{"g": "", "items": ["500 g feine grüne Bohnen", "2 Knoblauchzehen", "3 Strauchtomaten", "100 g Speckwürfel", "2 EL Haselnusskerne", "3 EL Butter", "Meersalz, Pfeffer"]}], "schritte": ["500 g Bohnen putzen und 2–3 Min. in kochendem Salzwasser blanchieren. Kalt abschrecken und abtropfen lassen.", "2 Knoblauchzehen in feine Scheiben schneiden. 3 Tomaten entkernen und fein würfeln.", "2 EL Haselnüsse grob hacken und in einer Pfanne ohne Fett 4–5 Min. rösten. Herausnehmen.", "100 g Speck in der Pfanne knusprig auslassen. 3 EL Butter dazugeben, Bohnen und Knoblauch 5–7 Min. anbraten. Tomaten zugeben und weitere 4–5 Min. braten.", "Kräftig mit Meersalz und Pfeffer würzen und mit den Haselnüssen bestreuen."], "tipps": ["Passt zu Pellkartoffeln oder Ciabatta; auch Feta oder Oliven passen dazu."], "notiz": "", "quelle": "https://www.madamecuisine.de/bohnen-mit-tomaten/", "tags": []}, {"nr": "P-06", "kap": "P", "titel": "Vegane Gemüse Paella", "von": "", "quelleName": "", "portionen": "4 Portionen", "zeit": "45 Min.", "ofen": "", "zutaten": [{"g": "", "items": ["360 g Räuchertofu", "360 g Risottoreis", "1½ Zwiebeln", "3 Knoblauchzehen", "½ Paprika", "250 g tiefgefrorene Erbsen", "Oliven (ca. 80 g)", "getrocknete Tomaten (1 Glas)", "¾ l Gemüsebrühe", "Soja-Soße (ca. 3 EL)", "Öl (3 EL)", "Chiliflocken (½ TL)", "Kurkuma (1 TL)", "Paprikapulver (1 TL)", "Salz, Pfeffer", "1 Bund frische Petersilie", "1 Zitrone"]}], "schritte": ["360 g Räuchertofu klein würfeln, in einer Pfanne in 1 EL Öl scharf anbraten und mit Soja-Soße (ca. 3 EL) ablöschen.", "1½ Zwiebeln und 3 Knoblauchzehen schneiden und in 2 EL Öl andünsten.", "½ Paprika klein schneiden und mitdünsten.", "Gewürze (½ TL Chiliflocken, 1 TL Kurkuma, 1 TL Paprikapulver, Salz, Pfeffer) dazugeben und auch anschwitzen.", "360 g Risottoreis waschen und mit ¾ l Gemüsebrühe dazugeben. Ca. 15 Min. köcheln lassen.", "Getrocknete Tomaten (1 Glas) und Oliven (80 g) klein schneiden und dazugeben.", "250 g Erbsen und Tofu erst dazugeben, wenn der Reis schon fertig ist; die Erbsen nur 2 Min. auf dem Herd lassen. Dann direkt servieren – mit 1 Bund frischer Petersilie (klein hacken) und dem Saft von 1 Zitrone."], "tipps": [], "notiz": "2 Paprika, 2 Zwiebeln, 250 g Erbsen, ein Glas eingelegte getrocknete Tomaten, Oliven.", "quelle": "", "tags": ["vg"]}, {"nr": "P-07", "kap": "P", "titel": "Tofu Brokkoli Gericht", "von": "", "quelleName": "HelloFresh-Rezeptkarte", "portionen": "4 Portionen", "zeit": "35 Min.", "ofen": "", "zutaten": [{"g": "", "items": ["360 g Tofu natur", "300 g Basmatireis", "1 Brokkoli", "2 Limetten", "2 Frühlingszwiebeln", "2 Knoblauchzehen", "360 ml Kokosmilch", "50 ml Sojasoße", "32 ml Sriracha-Soße", "100 g Sweet-Chili-Soße", "16 g Maisstärke"]}, {"g": "Aus der Küche", "items": ["300 ml Wasser", "½ TL Salz", "6 TL Zucker", "4 EL Öl"]}], "schritte": ["Reis: Wasser im Wasserkocher erhitzen. 360 ml Kokosmilch, 300 ml heißes Wasser und ½ TL Salz in einem kleinen Topf aufkochen. 300 g Reis einrühren, ca. 10 Min. abgedeckt bei niedriger Hitze köcheln, dann vom Herd nehmen und 10 Min. abgedeckt ziehen lassen.", "2 Limetten heiß waschen, 2 TL Schale abreiben, Limetten vierteln. 2 Frühlingszwiebeln in 3 cm lange Stücke schneiden, 1 Brokkoli in Röschen teilen.", "Soße: 50 ml Sojasoße, 100 g Sweet-Chili-Soße, 16 ml Sriracha (die Hälfte), den Saft von 2 Limettenvierteln und 4 TL Zucker verrühren. 2 Knoblauchzehen dazupressen.", "360 g Tofu in 2 cm große Würfel schneiden, auf Küchenpapier ausdrücken und trocken tupfen. In einer großen Schüssel in 16 g Maisstärke schwenken.", "Dip: Saft von 2 Limettenvierteln, restliche 16 ml Sriracha und 2 TL Zucker verrühren. Brokkoli in kochendem Salzwasser 4–6 Min. garen und abgießen.", "4 EL Öl in einer Pfanne erhitzen, Tofu 5–6 Min. rundum knusprig braten. Frühlingszwiebeln 1–2 Min. mitbraten, mit der Soße ablöschen und 1 Min. einkochen, bis sie am Tofu klebt.", "Limettenabrieb unter den Reis geben, auflockern und mit Brokkoli und Tofu anrichten. Mit Sriracha-Dip und restlichen Limettenspalten servieren."], "tipps": ["Sriracha ist scharf – lieber erst wenig nehmen."], "notiz": "", "quelle": "", "tags": ["vg"]}, {"nr": "P-08", "kap": "P", "titel": "Shakshuka", "von": "", "quelleName": "", "portionen": "4 Portionen", "zeit": "35 Min.", "ofen": "", "zutaten": [{"g": "", "items": ["2 EL Olivenöl", "1 Zwiebel", "1 rote Paprika", "2 Knoblauchzehen", "1 TL Kreuzkümmel", "1 TL Paprikapulver edelsüß", "½ TL Chiliflocken", "800 g stückige Tomaten", "1 Prise Zucker", "Salz, Pfeffer", "8 Eier", "100 g Feta", "Petersilie oder Koriander", "Fladenbrot zum Servieren"]}], "schritte": ["1 Zwiebel und 1 Paprika würfeln, 2 Knoblauchzehen hacken. In 2 EL Öl in einer großen Pfanne ca. 8 Min. weich dünsten.", "1 TL Kreuzkümmel, 1 TL Paprikapulver und ½ TL Chiliflocken kurz mitrösten. 800 g Tomaten zugeben, mit Salz, Pfeffer und 1 Prise Zucker würzen und 10 Min. einköcheln lassen.", "Mit einem Löffel 8 Mulden in die Soße drücken und je 1 Ei hineinschlagen.", "Zugedeckt bei kleiner Hitze 6–8 Min. stocken lassen, bis das Eiweiß fest und das Eigelb noch weich ist.", "Mit 100 g zerbröckeltem Feta und Kräutern bestreuen und direkt aus der Pfanne mit Fladenbrot servieren."], "tipps": [], "notiz": "", "quelle": "", "tags": ["v"]}, {"nr": "P-09", "kap": "P", "titel": "Papas Speckknödel", "von": "", "quelleName": "Papa (aus einem Kochbuch, S. 43)", "portionen": "4 Portionen (8 Knödel)", "zeit": "1 Std.", "ofen": "", "zutaten": [{"g": "", "items": ["250 g durchwachsener Speck", "150 g Schinken", "Butter zum Anrösten", "300 g altbackenes Weißbrot", "3 Eier", "⅛ l Milch (125 ml)", "1 EL Butter", "ca. 3 EL Mehl", "je 1 EL gehackte Petersilie und Schnittlauch", "Salz, Pfeffer"]}], "schritte": ["250 g Speck und 150 g Schinken in Würfel schneiden und in einer Pfanne mit etwas Butter anrösten. Über 300 g kleingeschnittenes Brot geben.", "3 Eier mit ⅛ l Milch verquirlen und darübergießen. 1 EL Butter, ca. 3 EL Mehl und je 1 EL Petersilie und Schnittlauch zufügen, mit Salz und Pfeffer abschmecken.", "Gut mischen und ca. 20 Min. rasten lassen.", "Reichlich Salzwasser erhitzen. Mit nassen Händen 8 Knödel formen und ins heiße Wasser geben.", "Kochplatte herunterschalten und die Knödel ca. 15 Min. gar ziehen lassen. Abtropfen lassen und servieren."], "tipps": ["Das Wasser soll nur sieden, nicht sprudeln – sonst zerfallen die Knödel."], "notiz": "", "quelle": "", "tags": []}, {"nr": "O-01", "kap": "O", "titel": "Orientalische Auberginen", "von": "", "quelleName": "aus einem Kochbuch (S. 18, „Vegetarisches“)", "portionen": "4 Portionen", "zeit": "1 Std. 30 Min.", "ofen": "220 °C (Mitte), ca. 20 Min.", "zutaten": [{"g": "", "items": ["4 Auberginen (ca. 1 kg)", "Salz", "3 Frühlingszwiebeln", "100 g schwarze Oliven (entsteint)", "2 Knoblauchzehen", "6 Stiele Thymian", "2 Dosen stückige Tomaten (à 425 ml)", "Pfeffer", "Baharat-Gewürzmischung (ersatzweise Pfeffer, Paprikapulver, Muskat, Nelken, Kreuzkümmel und Koriander)", "6 EL Olivenöl", "200 g Schafskäse (Feta)"]}], "schritte": ["4 Auberginen (ca. 1 kg) waschen, trocken reiben, putzen und in ca. 7 mm dicke Scheiben schneiden. Beidseitig salzen und ziehen lassen.", "3 Frühlingszwiebeln in Ringe schneiden, 100 g Oliven vierteln, 2 Knoblauchzehen hacken, die Blätter von 6 Stielen Thymian abzupfen und hacken.", "Frühlingszwiebeln, Oliven, Knoblauch, Thymian und 2 Dosen Tomaten (à 425 ml) mischen und mit Salz, Pfeffer und Baharat würzen.", "Ofen mit eingeschobenem tiefen Backblech (Mitte) auf 220 °C vorheizen. Auberginen trocken tupfen.", "Etwas von den 6 EL Olivenöl auf dem heißen Blech erhitzen, Auberginen darin portionsweise je Seite 2–3 Min. anbraten, zwischendurch wenden. Herausnehmen und etwas abkühlen lassen.", "Auberginenscheiben dachziegelartig auf dem Blech verteilen, salzen, pfeffern, die Tomatensauce darüber verteilen und 200 g Feta darüberbröckeln.", "Im Ofen (Mitte) ca. 20 Min. backen."], "tipps": ["Die Auberginen am besten mit Aufschnittmaschine oder Gemüsehobel in lange Scheiben schneiden."], "notiz": "", "quelle": "", "tags": ["v"]}, {"nr": "O-02", "kap": "O", "titel": "Feta-Ofen-Gemüse", "von": "", "quelleName": "", "portionen": "4 Portionen", "zeit": "55 Min.", "ofen": "200 °C Ober-/Unterhitze, ca. 35 Min.", "zutaten": [{"g": "", "items": ["2 Auberginen", "2 Zucchini", "2 Spitzpaprika", "200 g Blattspinat (!)", "400 g Feta", "4 EL Olivenöl", "2 Knoblauchzehen", "1 TL Oregano oder Thymian", "Salz, Pfeffer"]}], "schritte": ["Ofen auf 200 °C vorheizen. 2 Auberginen, 2 Zucchini und 2 Spitzpaprika in mundgerechte Stücke schneiden, 2 Knoblauchzehen hacken.", "Gemüse mit 4 EL Olivenöl, Knoblauch, 1 TL Oregano, Salz und Pfeffer mischen und auf einem Blech oder in einer großen Auflaufform verteilen. Ca. 20 Min. backen.", "400 g Feta grob zerbröckeln oder als Block in die Mitte legen, weitere 10 Min. backen.", "200 g Blattspinat unterheben und noch ca. 5 Min. im Ofen zusammenfallen lassen. Abschmecken."], "tipps": ["Dazu Baguette, Reis, Couscous oder Nudeln."], "notiz": "", "quelle": "", "tags": ["v"]}, {"nr": "O-03", "kap": "O", "titel": "Quiche mit Lauch & Kürbis", "von": "", "quelleName": "einfach backen", "portionen": "4 Portionen (Quicheform Ø 28 cm)", "zeit": "1 Std. 20 Min.", "ofen": "180 °C Ober-/Unterhitze (Umluft 160 °C), ca. 30 Min.", "zutaten": [{"g": "Mürbeteig", "items": ["220 g Dinkelmehl", "1 TL Salz", "2–3 Prisen gemahlener Pfeffer", "100 g Butter", "1 Ei", "2–3 EL kaltes Wasser"]}, {"g": "Gemüse", "items": ["1 Stange Lauch (ca. 300 g)", "500 g Hokkaido-Kürbis", "1 rote Zwiebel", "1 Knoblauchzehe", "2 EL Speiseöl", "50 ml Wasser", "2 TL Salz", "Pfeffer", "1 Prise Muskatnuss", "etwas Chilipulver"]}, {"g": "Guss", "items": ["100 g Sahne", "200 g saure Sahne", "2 Eier", "½ Bund Petersilie", "100 g geriebener Käse"]}, {"g": "Außerdem", "items": ["Butter für die Form", "Mehl zum Ausrollen"]}], "schritte": ["220 g Mehl mit 1 TL Salz und 2–3 Prisen Pfeffer mischen. 100 g Butter in Stücken, 1 Ei und 2–3 EL kaltes Wasser zugeben und zu einem glatten Teig kneten. In Folie gewickelt mind. 15 Min. kalt stellen.", "1 Stange Lauch (ca. 300 g) in feine Ringe schneiden. 500 g Kürbis schälen, entkernen und grob raspeln, in eine große Schüssel geben. 1 rote Zwiebel und 1 Knoblauchzehe fein würfeln.", "2 EL Öl erhitzen, Zwiebel und Knoblauch 2 Min. anbraten. Lauch und 50 ml Wasser zugeben und ca. 5 Min. dünsten.", "Lauchmischung, 2 TL Salz, Pfeffer, 1 Prise Muskat und etwas Chilipulver zum rohen Kürbis geben und vermischen.", "100 g Sahne, 200 g saure Sahne und 2 Eier verrühren. ½ Bund Petersilie fein hacken und unterrühren, zum Schluss 100 g Käse. Die Creme mit dem Gemüse vermengen.", "Ofen vorheizen, Form mit etwas Butter fetten. Teig auf leicht bemehlter Fläche dünn ausrollen, Form komplett auslegen und den Boden mehrmals mit einer Gabel einstechen.", "Gemüse-Eier-Mischung einfüllen, glatt streichen und ca. 30 Min. backen."], "tipps": ["Dazu passt ein grüner Salat."], "notiz": "", "quelle": "https://www.einfachbacken.de/rezepte/kuerbis-lauchquiche-herzhaft-lecker", "tags": ["v"]}, {"nr": "O-04", "kap": "O", "titel": "Vegane Gemüsequiche", "von": "", "quelleName": "Zucker&Jagdwurst", "portionen": "4 Portionen (Springform Ø 27 cm)", "zeit": "1 Std. 55 Min.", "ofen": "200 °C Ober-/Unterhitze: 10 Min. vorbacken, dann ca. 35 Min.", "zutaten": [{"g": "Teig", "items": ["500 g Roggenmehl", "300 g vegane Butter, kalt", "ca. 12 EL eiskaltes Wasser", "Salz"]}, {"g": "Füllung", "items": ["400 g Seidentofu", "150 g veganer Quark", "5 EL Sojamehl", "2 EL Olivenöl", "2 TL Oregano, getr.", "2 TL Thymian, getr.", "1 TL Chiliflocken", "1 TL Kala Namak", "Salz, Pfeffer"]}, {"g": "Gemüse", "items": ["1 Zucchini (ca. 300 g)", "2–3 Karotten (ca. 150 g)", "1 Stange Lauch (ca. 100 g)", "1 gelbe Paprika", "1 rote Zwiebel", "frische Kräuter (optional)"]}], "schritte": ["500 g Roggenmehl, 300 g kalte vegane Butter und 1 Prise Salz verkneten, ca. 12 EL eiskaltes Wasser esslöffelweise zugeben, bis eine glatte Kugel entsteht. Mind. 30 Min. kalt stellen.", "Füllung: 400 g Seidentofu, 150 g veganen Quark, 5 EL Sojamehl, 2 EL Olivenöl, je 2 TL Oregano und Thymian, 1 TL Chiliflocken und 1 TL Kala Namak pürieren, mit Salz und Pfeffer abschmecken.", "1 Zucchini, 2–3 Karotten, 1 Stange Lauch, 1 Paprika und 1 rote Zwiebel in dünne, gleich große Scheiben schneiden.", "Formrand einfetten. Teig auf Backpapier ausrollen, Form mit Boden und Rand auslegen und 10 Min. bei 200 °C vorbacken.", "Füllung auf den Boden gießen und das Gemüse darauf verteilen.", "Ca. 35 Min. backen, bis die Füllung fest und leicht gebräunt ist. Mit Kräutern bestreuen und warm servieren."], "tipps": ["Teig unbedingt kalt halten – dann wird er knusprig.", "Kala Namak (Schwarzsalz) sorgt für den Ei-Geschmack."], "notiz": "", "quelle": "https://www.zuckerjagdwurst.com/de/rezepte/vegane-gemuese-quiche", "tags": ["vg"]}, {"nr": "O-05", "kap": "O", "titel": "Flammkuchen", "von": "", "quelleName": "", "portionen": "4 Portionen (3 Bleche)", "zeit": "45 Min.", "ofen": "250 °C (höchste Stufe), je Blech 10–12 Min.", "zutaten": [{"g": "Teig (ohne Hefe)", "items": ["400 g Mehl", "200 ml lauwarmes Wasser", "3 EL Öl", "1 TL Salz"]}, {"g": "Belag", "items": ["300 g Crème fraîche (oder Schmand)", "250 g Speckwürfel oder -streifen", "3 Zwiebeln (gern rote)", "Salz, Pfeffer, Muskat", "Schnittlauch (optional)"]}], "schritte": ["400 g Mehl, 200 ml lauwarmes Wasser, 3 EL Öl und 1 TL Salz zu einem glatten Teig kneten und 15 Min. ruhen lassen. Ofen mit Blech auf höchster Stufe vorheizen.", "3 Zwiebeln in sehr feine Ringe schneiden. 300 g Crème fraîche mit Salz, Pfeffer und Muskat verrühren.", "Teig dritteln und jeweils hauchdünn auf Backpapier ausrollen.", "Mit je ⅓ der Crème fraîche bestreichen, mit Zwiebeln und 250 g Speck (je ca. 80 g) belegen.", "Auf dem heißen Blech 10–12 Min. knusprig backen. Nach Wunsch mit Schnittlauch bestreuen."], "tipps": ["Je dünner der Teig, desto knuspriger.", "Vegetarisch mit Lauch, Ziegenkäse und Honig oder Birne und Gorgonzola."], "notiz": "", "quelle": "", "tags": []}, {"nr": "O-06", "kap": "O", "titel": "Wedges mit Quark und Würstchen", "von": "", "quelleName": "Meiers Kochtipps (Wedges)", "portionen": "4 Portionen", "zeit": "45 Min.", "ofen": "200 °C Umluft, ca. 35 Min.", "zutaten": [{"g": "Wedges", "items": ["1 kg kleine Kartoffeln (Drillinge oder neue Kartoffeln)", "6 EL Olivenöl", "Salz, Pfeffer, Paprikapulver", "2 Zweige Rosmarin", "2 Knoblauchzehen (nach Wunsch)"]}, {"g": "Kräuterquark", "items": ["400 g Quark", "1 Bund (ca. 60 g) Kräuter nach Wahl", "2–3 EL Milch", "Salz, Pfeffer"]}, {"g": "Würstchen", "items": ["8 Wiener Würstchen"]}], "schritte": ["1 kg Kartoffeln gründlich waschen und trocken tupfen (Schale bleibt dran), je nach Größe halbieren oder vierteln.", "2 Knoblauchzehen und 2 Zweige Rosmarin fein hacken und mit 6 EL Olivenöl, Salz, Pfeffer und Paprikapulver unter die Kartoffeln mischen.", "Auf einem Blech mit Backpapier mit etwas Abstand verteilen und ca. 35 Min. bei 200 °C Umluft goldbraun backen.", "400 g Quark mit 1 Bund gehackten Kräutern und 2–3 EL Milch glatt rühren, salzen und pfeffern.", "8 Würstchen in heißem (nicht kochendem) Wasser ca. 8 Min. erwärmen – oder die letzten 10 Min. mit aufs Blech legen."], "tipps": ["In der Heißluftfritteuse: ca. 25 Min. bei 200 °C.", "Gut trocken tupfen – dann werden die Wedges knusprig."], "notiz": "", "quelle": "https://www.meierskochtipps.de/2016/09/28/wedges-die-leckeren-wuerzigen-kartoffelecken/", "tags": []}, {"nr": "H-01", "kap": "H", "titel": "Sommerrollen", "von": "", "quelleName": "Zucker&Jagdwurst", "portionen": "4 Portionen (ca. 16 Rollen)", "zeit": "40 Min.", "ofen": "", "zutaten": [{"g": "Rollen", "items": ["16 Reispapierblätter", "200 g Tofu (optional, angebraten)", "100 g Glasnudeln (optional)", "2 Möhren, 1 Gurke, 1 rote Paprika, 1 Avocado", "1 Mango (optional)", "einige Salatblätter, Sprossen, Koriander/Minze"]}, {"g": "Erdnuss-Dip", "items": ["3 EL cremige Erdnussbutter", "7–8 EL Wasser", "1½ TL Agavendicksaft", "1 EL Sojasoße", "1 EL Limettensaft"]}, {"g": "Soja-Limetten-Dip", "items": ["Saft von 3 Limetten", "1½ TL Reisessig", "1,5 cm Ingwer", "1½ TL Sesam", "1½ TL Sojasoße", "1½ TL geröstetes Sesamöl", "1½ TL Agavendicksaft", "¾ TL Chiliflocken"]}], "schritte": ["2 Möhren, 1 Gurke, 1 Paprika, 1 Avocado und ggf. 1 Mango in gleich lange, dünne Streifen schneiden. 200 g Tofu ggf. in Öl anbraten, 100 g Glasnudeln nach Packung zubereiten.", "Ein Reispapier (von 16) kurz in warmes Wasser tauchen und auf ein Brett legen.", "Füllung mit etwas Salat, Sprossen und Kräutern ins untere Drittel legen. Untere Kante darüberklappen, Seiten einschlagen und eng aufrollen. Mit allen Blättern wiederholen.", "Erdnuss-Dip: 3 EL Erdnussbutter, 7–8 EL Wasser, 1½ TL Agavendicksaft, 1 EL Sojasoße und 1 EL Limettensaft glatt rühren und abschmecken.", "Limetten-Dip: Saft von 3 Limetten, 1½ TL Reisessig, 1½ TL Sojasoße, 1½ TL Sesamöl und 1½ TL Agavendicksaft verrühren, 1,5 cm Ingwer hineinreiben, 1½ TL Sesam und ¾ TL Chiliflocken zugeben.", "Rollen mit beiden Dips servieren."], "tipps": ["Reispapier nur kurz wässern – sonst reißt es.", "Lieblingskombi laut Original: Möhre, Gurke, Avocado, Tofu, Sprossen."], "notiz": "", "quelle": "https://www.zuckerjagdwurst.com/de/rezepte/vegane-sommerrollen-erdnuss-dip-soja-dip", "tags": ["vg"]}, {"nr": "H-02", "kap": "H", "titel": "Wraps", "von": "", "quelleName": "", "portionen": "4 Portionen (8 Wraps)", "zeit": "30 Min.", "ofen": "", "zutaten": [{"g": "Füllung", "items": ["8 Weizentortillas", "400 g Hähnchenbrust (oder Falafel)", "1 EL Öl", "1 TL Paprikapulver", "½ TL Kreuzkümmel", "Salz, Pfeffer", "½ Römersalat", "2 Tomaten", "½ Salatgurke", "1 kleine Dose Mais (ca. 140 g abgetropft)", "1 rote Zwiebel", "100 g geriebener Cheddar"]}, {"g": "Soße", "items": ["200 g Joghurt oder Schmand", "1 Knoblauchzehe", "1 EL Zitronensaft", "Salz, Pfeffer, Kräuter"]}], "schritte": ["400 g Hähnchen in Streifen schneiden, mit 1 TL Paprikapulver, ½ TL Kreuzkümmel, Salz und Pfeffer mischen und in 1 EL Öl ca. 6–8 Min. durchbraten.", "½ Römersalat in Streifen schneiden, 2 Tomaten und ½ Gurke würfeln, 1 rote Zwiebel in feine Ringe schneiden, 140 g Mais abtropfen lassen.", "200 g Joghurt mit 1 gepressten Knoblauchzehe, 1 EL Zitronensaft, Salz, Pfeffer und Kräutern verrühren.", "8 Tortillas in einer trockenen Pfanne kurz erwärmen.", "Soße auf die Tortillas streichen, Füllung in die Mitte legen, 100 g Cheddar darüberstreuen, unten einschlagen und seitlich aufrollen."], "tipps": [], "notiz": "", "quelle": "", "tags": ["s"]}, {"nr": "H-03", "kap": "H", "titel": "Blätterteigtaschen mit Pesto", "von": "", "quelleName": "einfach backen", "portionen": "2 Bleche Schnecken (ca. 4 Portionen als Snack)", "zeit": "40 Min.", "ofen": "180 °C Ober-/Unterhitze (Umluft 160 °C), 15–20 Min.", "zutaten": [{"g": "", "items": ["2 Packungen Blätterteig", "1 Ei", "3 EL Basilikum-Pesto", "3 EL Tomaten-Pesto", "2 EL geriebener Parmesan", "2 EL Grieß", "1–2 EL Sahne"]}], "schritte": ["Ofen vorheizen. 2 Packungen Blätterteig 10 Min. Raumtemperatur annehmen lassen, dann ausrollen.", "1 Ei trennen. Die Ränder des Blätterteigs mit dem Eiweiß bestreichen.", "Eine Platte mit 3 EL Basilikum-Pesto, die andere mit 3 EL Tomaten-Pesto bestreichen und 2 EL Parmesan gleichmäßig darüberstreuen.", "Beide Platten von der langen Seite her eng aufrollen.", "Blech mit Backpapier auslegen und mit 2 EL Grieß bestreuen. Rollen mit einem scharfen Messer in 1 cm dicke Schnecken schneiden, mit Abstand aufs Blech setzen und leicht andrücken.", "Eigelb mit 1–2 EL Sahne verquirlen, die Schnecken bestreichen und 15–20 Min. goldbraun backen."], "tipps": ["Als Taschen: Teig in Quadrate schneiden, Pesto und Käse in die Mitte, zu Dreiecken falten, Ränder andrücken – gleiche Backzeit."], "notiz": "", "quelle": "https://www.einfachbacken.de/rezepte/blaetterteigschnecken-mit-pesto-der-schnelle-partysnack", "tags": ["v"]}, {"nr": "D-01", "kap": "D", "titel": "Avocado-Tomaten-Salsa", "von": "", "quelleName": "BBQPit", "portionen": "4 Portionen", "zeit": "20 Min. + 1 Std. Ziehen", "ofen": "", "zutaten": [{"g": "", "items": ["2 Avocados (reif, aber nicht zu weich)", "2 Bio-Limetten", "15 Kirschtomaten", "1 rote Chili", "2 rote Zwiebeln", "1 Knoblauchzehe", "2 EL Olivenöl", "frischer Koriander (ca. ½ Bund)", "Salz", "Limettenpfeffer (oder Pfeffer)", "1 Prise brauner Zucker"]}], "schritte": ["Schale von 2 Limetten abreiben und den Saft auspressen.", "2 Avocados halbieren, entkernen, Fruchtfleisch klein würfeln. Mit dem Limettensaft übergießen, salzen und pfeffern.", "15 Kirschtomaten klein schneiden, 2 rote Zwiebeln fein würfeln, 1 Chili entkernen und fein würfeln, Koriander (½ Bund) hacken, 1 Knoblauchzehe pressen.", "Tomaten, Zwiebeln, Chili, Knoblauch, Limettenschale und 2 EL Olivenöl zu den Avocados geben und vermengen.", "Mit 1 Prise braunem Zucker, Salz, Limettenpfeffer und Koriander abschmecken und ca. 1 Std. im Kühlschrank durchziehen lassen."], "tipps": ["Möglichst frisch essen – hält sich 1–2 Tage, wird aber weicher.", "Passt zu Nachos, Grillfleisch, Fisch und Wraps."], "notiz": "", "quelle": "https://bbqpit.de/rezepte/avocado-salsa/", "tags": ["vg"]}, {"nr": "D-02", "kap": "D", "titel": "Pilz Rahmsoße", "von": "", "quelleName": "Kochkarussell", "portionen": "4 Portionen", "zeit": "25 Min.", "ofen": "", "zutaten": [{"g": "", "items": ["500 g braune Champignons", "1 Zwiebel", "2 EL Olivenöl", "200 ml Sahne", "200 ml Gemüsebrühe", "Saft von ½ Zitrone", "Salz, Pfeffer", "1 Handvoll Petersilie (optional)"]}], "schritte": ["500 g Champignons putzen und in Scheiben schneiden, 1 Zwiebel fein würfeln.", "2 EL Olivenöl in einer großen Pfanne erhitzen, Pilze und Zwiebel ca. 5 Min. scharf anbraten. Wenig rühren, bis die austretende Flüssigkeit verkocht ist.", "200 ml Gemüsebrühe und 200 ml Sahne zugeben und 5–10 Min. einköcheln lassen, bis die Soße die gewünschte Konsistenz hat.", "Mit dem Saft von ½ Zitrone, Salz und Pfeffer abschmecken, nach Belieben mit 1 Handvoll Petersilie bestreuen."], "tipps": ["Passt zu Nudeln, Spätzle, Semmelknödeln, Schnitzel und Frikadellen.", "Auch mit Austernpilzen, Pfifferlingen oder einer Pilzmischung.", "Vegan mit Hafer- oder Sojasahne."], "notiz": "", "quelle": "https://kochkarussell.com/pilzrahmsosse/", "tags": ["v", "s"]}, {"nr": "D-03", "kap": "D", "titel": "Rotkohl einlegen", "von": "", "quelleName": "smarticular", "portionen": "2–3 Gläser (ca. 4 Portionen)", "zeit": "20 Min. + über Nacht salzen + 1 Tag ziehen", "ofen": "", "zutaten": [{"g": "Kraut", "items": ["500 g Rotkohl", "2 EL Salz"]}, {"g": "Sud", "items": ["300 ml Wasser", "100 ml Apfelessig", "50 ml Rotwein (oder roter Traubensaft / Wasser)", "80 g Zucker", "ganze Gewürze nach Geschmack: Pfefferkörner, Lorbeer, Kümmel, Nelken, Zimt"]}], "schritte": ["500 g Rotkohl in feine Streifen schneiden, mit 2 EL Salz vermengen und mehrere Stunden oder über Nacht ziehen lassen.", "Im Sieb gründlich abspülen und abtropfen lassen.", "300 ml Wasser, 100 ml Apfelessig, 50 ml Rotwein, 80 g Zucker und die Gewürze aufkochen und ca. 5 Min. köcheln lassen.", "2–3 Gläser keimfrei machen, Rotkohl hineinschichten und leicht andrücken.", "Sud durch ein Sieb über den Kohl gießen, bis er vollständig bedeckt ist. Sofort verschließen.", "Vor dem Essen mindestens 1 Tag durchziehen lassen."], "tipps": ["Ungeöffnet kühl (Keller oder Kühlschrank) mehrere Wochen haltbar – warm gelagert kann er gären.", "Varianten: mit Chili, mit Kreuzkümmel und Knoblauch oder mit Ingwer und Koriandersamen."], "notiz": "", "quelle": "https://www.smarticular.net/rotkohl-einlegen-rotkraut-blaukraut/", "tags": ["vg"]}, {"nr": "B-01", "kap": "B", "titel": "Pfannkuchen", "von": "", "quelleName": "", "portionen": "4 Portionen (8–10 Stück)", "zeit": "40 Min.", "ofen": "", "zutaten": [{"g": "", "items": ["250 g Mehl", "500 ml Milch", "4 Eier", "1 Prise Salz", "1 EL Zucker (für süße Pfannkuchen)", "Butter oder Öl zum Ausbacken"]}], "schritte": ["250 g Mehl, 500 ml Milch, 4 Eier, 1 Prise Salz und ggf. 1 EL Zucker zu einem glatten Teig verrühren. 15–30 Min. quellen lassen.", "Etwas Butter in einer Pfanne bei mittlerer Hitze erhitzen.", "Eine Kelle Teig hineingeben und durch Schwenken dünn verteilen.", "Backen, bis die Unterseite goldbraun ist, wenden und fertig backen. Fertige Pfannkuchen im Ofen bei 80 °C warm halten."], "tipps": ["Süß mit Apfelmus, Zimt & Zucker oder Nutella – herzhaft mit Käse, Schinken oder Spinat.", "Mit einem Schuss Mineralwasser wird der Teig lockerer."], "notiz": "", "quelle": "", "tags": ["v"]}, {"nr": "B-02", "kap": "B", "titel": "Oma Mausas Eistorte", "von": "Oma Mausa", "quelleName": "", "portionen": "1 Kastenform (ca. 8–10 Stücke)", "zeit": "45 Min. + über Nacht gefrieren", "ofen": "", "zutaten": [{"g": "Grundmasse", "items": ["3 Packungen frische Sahne (à 200 g)", "4 Eier", "60 g Zucker (fürs Eigelb)", "1 EL heißes Wasser", "20 g Zucker (fürs Eiweiß)", "1 EL Zitronensaft"]}, {"g": "Sorten nach Wahl", "items": ["Kakao (ca. 2 EL)", "oder Erdbeermarmelade (ca. 3 EL)", "oder bittere Schokolade (ca. 50 g), klein geraspelt", "Kakao zum Bestäuben"]}], "schritte": ["Kastenform mit Plastiktüten bzw. Frischhaltefolie auskleiden.", "3 Packungen Sahne (600 g) hintereinander steif schlagen, alles zusammen in den Kühlschrank stellen.", "4 Eier trennen. Eigelb aufschlagen, dann nach und nach 60 g Zucker und 1 EL heißes Wasser zugeben und weiterschlagen.", "Eiweiß in einem Topf bzw. einer Schüssel aufschlagen, dabei nach und nach 20 g Zucker und 1 EL Zitronensaft dazugeben.", "In einem großen Topf Sahne und aufgeschlagenes Eigelb vorsichtig mit dem Schneebesen unterheben. Eiweiß mit dem Teigschaber unterrühren – die Eiscreme ist fertig.", "Einen Teil mit ca. 2 EL durchgesiebtem Kakao unterheben – oder ca. 3 EL Erdbeermarmelade unterrühren – oder ca. 50 g bittere Schokolade klein raspeln und unterheben.", "Mit dem Teigschaber in die Form füllen. Mit einem Esslöffel Löcher hineindrücken und Kakao darüberstäuben.", "Über Nacht in den Gefrierschrank."], "tipps": ["Die Eier werden roh verarbeitet – nur ganz frische Eier verwenden.", "Vor dem Anschneiden 10 Min. antauen lassen."], "notiz": "", "quelle": "", "tags": ["v"]}, {"nr": "B-03", "kap": "B", "titel": "Svens Kirsch-Schokoladen-Plätzchen", "von": "Sven", "quelleName": "", "portionen": "mehrere Bleche à 12 Stück", "zeit": "30 Min. + 1 Std. Kühlen + Backzeit", "ofen": "180 °C, ca. 13 Min. pro Blech", "zutaten": [{"g": "Schaumig rühren", "items": ["250 g Butter", "200 g Vollrohrzucker", "1 Päckchen Vanillezucker", "½ TL Salz"]}, {"g": "Zugeben", "items": ["2 Eier", "100 ml Milch"]}, {"g": "Mischen und unterrühren", "items": ["300 g Vollkornmehl", "100 g Haferflocken", "300 g Zartbitterschokolade, gehackt (Kuvertüre) oder Chunks", "150 g getrocknete Kirschen", "1 Päckchen Backpulver"]}], "schritte": ["250 g Butter, 200 g Vollrohrzucker, 1 Päckchen Vanillezucker und ½ TL Salz schaumig rühren.", "2 Eier und 100 ml Milch nacheinander zugeben.", "300 g Vollkornmehl, 100 g Haferflocken, 300 g gehackte Schokolade, 150 g getrocknete Kirschen und 1 Päckchen Backpulver miteinander mischen und unterrühren.", "Teig ca. 1 Std. kalt stellen.", "Walnussgroße Kugeln formen, etwas flach drücken und jeweils 12 Stück auf ein Blech legen – die Plätzchen laufen stark auseinander.", "Bei 180 °C ca. 13 Min. backen."], "tipps": [], "notiz": "", "quelle": "", "tags": ["v"]}, {"nr": "B-04", "kap": "B", "titel": "Antonias Bananenbrot", "von": "Antonia", "quelleName": "", "portionen": "1 Kastenform (ca. 25–30 cm)", "zeit": "15 Min. + 45–50 Min. Backen", "ofen": "180 °C Ober-/Unterhitze, 45–50 Min.", "zutaten": [{"g": "", "items": ["3 Bananen (reif)", "100 ml Sonnenblumenöl", "100 ml Milch", "225 g Mehl", "¾ Päckchen Backpulver", "150 g Zucker (Antonia nimmt nur ca. 100 g)", "15 g Speisestärke", "1 Päckchen Vanillezucker", "1 Tafel Zartbitterschokolade", "Fett oder Backpapier für die Form"]}], "schritte": ["Ofen auf 180 °C vorheizen, Kastenform fetten oder mit Backpapier auslegen.", "3 Bananen mit der Gabel zerdrücken – nicht übertreiben.", "1 Tafel Zartbitterschokolade zerstückeln.", "Bananen und Schokolade mit 100 ml Sonnenblumenöl, 100 ml Milch, 225 g Mehl, ¾ Päckchen Backpulver, 150 g Zucker (oder nur 100 g), 15 g Speisestärke und 1 Päckchen Vanillezucker vermischen und in die Form füllen.", "Bei 180 °C 45–50 Min. backen. Stäbchenprobe machen."], "tipps": ["Je reifer die Bananen, desto süßer und saftiger."], "notiz": "", "quelle": "", "tags": ["v"]}, {"nr": "B-05", "kap": "B", "titel": "Svenjas Apfelkuchen", "von": "", "quelleName": "Sonntags ist Kaffeezeit (Französischer Apfelkuchen)", "portionen": "1 Springform Ø 22 cm (12 Stücke)", "zeit": "1 Std. 10 Min.", "ofen": "180 °C Ober-/Unterhitze, 45–50 Min.", "zutaten": [{"g": "", "items": ["4 Äpfel (z. B. Boskop, Braeburn, Elstar)", "3 Eier (Gr. M)", "150 g Zucker", "120 g Mehl (Typ 405)", "1 Päckchen Backpulver", "120 g Butter, geschmolzen", "50 ml Milch", "1 TL Vanilleextrakt", "abgeriebene Schale von 1 Bio-Zitrone", "1 Prise Salz", "Puderzucker zum Bestäuben"]}], "schritte": ["Ofen vorheizen, Springform (Ø 22 cm) mit Backpapier auslegen oder fetten und mehlen.", "3 Eier und 150 g Zucker schaumig schlagen.", "120 g Mehl und 1 Päckchen Backpulver darübersieben und vorsichtig unterrühren.", "120 g geschmolzene Butter, 50 ml Milch, 1 TL Vanilleextrakt, die Zitronenschale und 1 Prise Salz unterrühren.", "4 Äpfel schälen, entkernen und sehr dünn hobeln. Vorsichtig unter den Teig heben.", "In die Form füllen und 45–50 Min. backen (Stäbchenprobe).", "In der Form vollständig auskühlen lassen, dann lösen und mit Puderzucker bestäuben."], "tipps": ["Die Äpfel müssen hauchdünn sein – dann wird der Kuchen innen cremig.", "Nach ein paar Stunden im Kühlschrank lässt er sich sauberer schneiden."], "notiz": "", "quelle": "https://www.sonntagsistkaffeezeit.de/franzoesischer-apfelkuchen-rezept/", "tags": ["v"]}, {"nr": "B-06", "kap": "B", "titel": "Pancakes von Philipa (ohne Ei)", "von": "Philipa", "quelleName": "", "portionen": "4 Portionen (ca. 16 Pancakes)", "zeit": "25 Min.", "ofen": "", "zutaten": [{"g": "Trockene Zutaten", "items": ["250 g Mehl (2 Cups)", "4 EL Zucker", "2 EL Backpulver", "1 TL Salz"]}, {"g": "Flüssige Zutaten", "items": ["480 ml Milch (2 Cups)", "2 EL Apfelessig (apple cider vinegar)", "2 EL Vanille(extrakt)"]}, {"g": "Außerdem", "items": ["Butter oder Öl zum Ausbacken"]}], "schritte": ["250 g Mehl, 4 EL Zucker, 2 EL Backpulver und 1 TL Salz mischen.", "480 ml Milch, 2 EL Apfelessig und 2 EL Vanille verrühren und 5–7 Min. stehen lassen.", "Zu den trockenen Zutaten geben, unterrühren und noch einmal 5 Min. stehen lassen.", "Pfanne bei mittlerer Hitze mit etwas Butter oder Öl leicht fetten, je eine kleine Kelle Teig hineingeben. Wenden, wenn sich Bläschen bilden, und ca. 1 Min. fertig backen."], "tipps": ["Nur kurz unterrühren – ein paar Klümpchen machen die Pancakes fluffiger."], "notiz": "", "quelle": "", "tags": ["v"]}, {"nr": "B-07", "kap": "B", "titel": "Maria Hättichs Schwarzwälder Kirschtorte", "von": "", "quelleName": "Chefkoch", "portionen": "1 Torte (Springform Ø 26 cm, 16 Stücke)", "zeit": "1 Std. 35 Min. + Auskühlen", "ofen": "200 °C Ober-/Unterhitze, 30–35 Min., zum Ende auf ca. 150 °C senken", "zutaten": [{"g": "Biskuit", "items": ["6 Eier, getrennt", "250 g Zucker", "6 EL heißes Wasser", "200 g Mehl", "75 g Speisestärke", "50 g Kakaopulver, ungesüßt", "2 TL Backpulver"]}, {"g": "Füllung & Garnitur", "items": ["1 Glas Sauerkirschen", "25 g Speisestärke", "800 g Sahne", "1 Pck. Sahnesteif", "1 EL Zucker", "Kirschwasser zum Tränken", "Schokoladenraspel zum Verzieren"]}], "schritte": ["6 Eigelb mit 6 EL heißem Wasser und 250 g Zucker rühren, bis die Masse sehr cremig ist und keine Zuckerkristalle mehr sichtbar sind.", "200 g Mehl, 75 g Stärke, 2 TL Backpulver und 50 g Kakao mischen und auf die Creme sieben. 6 Eiweiß steif schlagen und alles vorsichtig unterheben. Sofort in die gefettete, bemehlte Springform füllen.", "Im heißen Ofen 30–35 Min. backen. Temperatur im Verlauf senken (am Ende ca. 150 °C), damit der Biskuit nicht einsinkt. Auskühlen lassen.", "1 Glas Kirschen abgießen, Saft auffangen. 25 g Stärke mit etwas kaltem Saft anrühren, restlichen Saft aufkochen, Stärke einrühren, einmal aufkochen und sofort vom Herd nehmen (brennt schnell an). 16 schöne Kirschen beiseitelegen, den Rest unter den Kirschpudding mischen.", "Biskuit zweimal waagerecht durchschneiden. Unteren Boden mit Kirschwasser beträufeln, mit der Kirschmasse bestreichen und auskühlen lassen.", "800 g Sahne mit 1 Pck. Sahnesteif und 1 EL Zucker steif schlagen. Dünn auf die Kirschmasse streichen, zweiten Boden auflegen, leicht andrücken und mit Kirschwasser beträufeln.", "Mit etwa der Hälfte der übrigen Sahne bestreichen und den dritten Boden aufsetzen. Ca. 3 EL Sahne in einen Spritzbeutel füllen, die Torte rundum mit der restlichen Sahne einstreichen.", "16 Tuffs aufspritzen, mit den Kirschen belegen und Oberfläche und Rand mit Schokoraspeln bestreuen."], "tipps": ["Sieht auch in einer Herzform toll aus."], "notiz": "", "quelle": "", "tags": ["v"]}, {"nr": "H-04", "kap": "H", "titel": "Schinken-Zwiebel-Brötchen", "von": "", "quelleName": "ausgedrucktes Rezept", "portionen": "16 Brötchen (ca. 4 Portionen)", "zeit": "15 Min. + 22 Min. Backen", "ofen": "200 °C, ca. 22 Min.", "zutaten": [{"g": "", "items": ["100 g Emmentaler, gerieben", "250 g Magerquark", "120 g Milch", "100 g Öl", "1 EL Zucker", "1 Prise Salz", "300 g Mehl", "1 Pck. Backpulver", "100 g Röstzwiebeln (Fertigprodukt)", "100 g Schinkenspeck, gewürfelt", "2 EL Joghurt (3,5 % Fett)"]}], "schritte": ["Backofen auf 200 °C vorheizen. Backblech mit Backpapier belegen.", "100 g Emmentaler in eine Schüssel geben.", "250 g Magerquark, 120 g Milch, 100 g Öl, 1 EL Zucker, 1 Prise Salz, 300 g Mehl und 1 Pck. Backpulver zugeben und zu einem Teig verarbeiten.", "100 g Röstzwiebeln und 100 g Schinkenspeck zugeben und unterheben.", "Aus dem Teig 16 Brötchen formen, auf das Blech legen, mit 2 EL Joghurt bestreichen und ca. 22 Min. backen."], "tipps": ["Passt z. B. zu einem Salat."], "notiz": "", "quelle": "", "tags": []}, {"nr": "B-08", "kap": "B", "titel": "Oma Mausas Haferflockenplätzchen", "von": "Oma Mausa", "quelleName": "", "portionen": "mehrere Bleche", "zeit": "20 Min. + Abkühlen + 15 Min. Backen", "ofen": "180–190 °C, mittlere Schiene, ca. 15 Min.", "zutaten": [{"g": "", "items": ["500 g Kölln Kernige (Haferflocken)", "250 g Butter", "200 g Zucker", "1 Pck. Vanillezucker", "2–3 Eier", "1 TL Backpulver", "50 g Mehl (2–3 EL)"]}], "schritte": ["250 g Butter kochend heiß werden lassen, 500 g Haferflocken zugeben, gut umrühren und erkalten lassen.", "In der Zwischenzeit 200 g Zucker, 1 Pck. Vanillezucker und 2–3 Eier schaumig schlagen.", "Zusammen mit 50 g Mehl und 1 TL Backpulver unter die Haferflocken rühren.", "Mit zwei Teelöffeln kleine, gleich große Plätzchen auf das Backblech setzen.", "Bei 180–190 °C auf der mittleren Schiene ca. 15 Min. backen.", "Nach dem Backen sofort vom Blech nehmen."], "tipps": [], "notiz": "", "quelle": "", "tags": ["v"]}, {"nr": "B-09", "kap": "B", "titel": "Oma Mausas Haferfleks-Kekse (Löffeltechnik)", "von": "", "quelleName": "Oma Mausa", "portionen": "4–6 Bleche", "zeit": "30 Min. + Backen", "ofen": "200 °C, ca. 12 Min. pro Blech", "zutaten": [{"g": "", "items": ["250 g Margarine", "300 g kernige Haferflocken", "200 g Haferfleks (von Kölln)", "200 g Zucker", "2 Pck. Vanillezucker", "3 Eier", "100 g Mehl", "1 TL Backpulver", "1 Glas Krokant"]}], "schritte": ["250 g Margarine im Topf schmelzen und etwas abkühlen lassen. 300 g Haferflocken und 200 g Haferfleks unterrühren.", "200 g Zucker, 2 Pck. Vanillezucker und 3 Eier in einer Schüssel 3–5 Min. zu einer hellen Masse aufschlagen.", "100 g Mehl mit 1 TL Backpulver mischen, zusammen mit 1 Glas Krokant zur Eiermasse geben und unterrühren. Dann die Hafermasse unterheben.", "Mit zwei Löffeln kleine Häufchen auf ein mit Backpapier belegtes Blech setzen – sie laufen beim Backen noch auseinander.", "Bei 200 °C ca. 12 Min. backen, bis sie hellbraun sind und der Rand etwas dunkler ist.", "Kurz abkühlen lassen, vom Papier lösen und ganz auskühlen lassen."], "tipps": ["Erst ein paar Probekleckse backen – kleinere Kleckse garen besser.", "In einer gut schließenden Dose aufbewahren."], "notiz": "", "quelle": "", "tags": ["v"]}, {"nr": "B-10", "kap": "B", "titel": "Laubners Zimtschnecken", "von": "Laubner", "quelleName": "", "portionen": "ca. 12 Stück", "zeit": "30 Min. + ca. 1½ Std. Gehen + 25 Min. Backen", "ofen": "180 °C Ober-/Unterhitze, ca. 20–25 Min.", "zutaten": [{"g": "Teig", "items": ["500 g Mehl", "60 g Butter", "50 g Zucker", "270 g Milch", "½ Hefeblock (21 g)", "Vanille (1 Pck. Vanillezucker)", "Salz (1 Prise)"]}, {"g": "Füllung", "items": ["100 g Butter", "70 g Zucker", "Zimt nach Belieben (ca. 2–3 TL)"]}], "schritte": ["60 g Butter, 50 g Zucker und 270 g Milch erhitzen.", "Bei warmer (!) Temperatur ½ Hefeblock hineinbröseln.", "Flüssigkeit zu 500 g Mehl mit Vanille und 1 Prise Salz geben, 5–10 Min. zu einem glatten Teig kneten und ruhen lassen (abgedeckt ca. 1 Std., bis er sich verdoppelt hat).", "Für die Füllung 100 g Butter erhitzen, kurz abkühlen lassen und Zimt und 70 g Zucker unterrühren. Kurz stehen lassen.", "Zusammenführen: Teig zu einem Rechteck (ca. 40 × 30 cm) ausrollen, mit der Füllung bestreichen, von der langen Seite her aufrollen und in ca. 12 Scheiben schneiden. Auf ein Blech oder in eine Form setzen und nochmals 20–30 Min. gehen lassen.", "In den Ofen, bis sie gut aussehen! (bei 180 °C ca. 20–25 Min.)"], "tipps": [], "notiz": "", "quelle": "", "tags": ["v"]}, {"nr": "G-01", "kap": "G", "titel": "Janas Freddo Cappuccino", "von": "Jana", "quelleName": "", "portionen": "2 Tassen", "zeit": "5 Min.", "ofen": "", "zutaten": [{"g": "", "items": ["1 EL Instantkaffee", "4 EL Wasser", "kalte Milch", "Eiswürfel"]}], "schritte": ["1 EL Instantkaffee mit 4 EL Wasser mit dem Milchaufschäumer oder im Shaker aufschäumen.", "Den Schaum auf 2 Tassen verteilen.", "Mit kalter Milch und Eiswürfeln zwei Tassen auffüllen."], "tipps": ["Für 4 Tassen einfach alles verdoppeln.", "Wer es süß mag, gibt den Zucker vor dem Aufschäumen dazu."], "notiz": "", "quelle": "", "tags": ["v", "s"]}]}</script>
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script>
+{
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const KAP = DATA.kapitel; const KAPBY = Object.fromEntries(KAP.map(k => [k.code, k]));
+const BUILTIN = DATA.rezepte.map(r => ({...r, builtin: true, key: r.nr.toLowerCase()}));
+const TAGL = {v: 'veg.', vegan: 'vegan', s: 'schnell'};
+const TAGC = {v: 'p-v', vegan: 'p-vegan', s: 'p-s'};
+const CFG = window.KOCHBUCH_CONFIG || {};
+let sb = null, session = null;
+let added = [], ratings = {}, notes = {}, sorten = [], fotos = {};
+const urls = {};
+let fKap = '', fTags = new Set(), q = '';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => (typeof u === 'string' && u.startsWith('https://')) ? u : '';
+const img = p => (p && urls[p]) ? urls[p] : '';
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k, JSON.stringify(v))}catch(e){}}};
+const msg = e => (e && e.message) ? e.message : String(e || 'Unbekannter Fehler');
+
+$('stripes').innerHTML = $('stripes2').innerHTML = KAP.map(k => `<i style="background:${k.color}"></i>`).join('');
+
+function allRecipes(){
+  const ext = added.map(a => ({...a, builtin: false, key: 'x' + a.id}));
+  return BUILTIN.concat(ext).sort((a, b) => KAP.findIndex(k => k.code === a.kap) - KAP.findIndex(k => k.code === b.kap) || String(a.nr).localeCompare(String(b.nr)));
+}
+function nextNr(kap){
+  let max = 0;
+  for (const r of allRecipes()) if (r.kap === kap) { const n = parseInt(String(r.nr).split('-')[1], 10); if (n > max) max = n; }
+  return kap + '-' + String(max + 1).padStart(2, '0');
+}
+function pills(tags){ return (tags || []).filter(t => TAGL[t]).map(t => `<span class="pill ${TAGC[t]}">${TAGL[t]}</span>`).join(''); }
+function avg(k){ const r = ratings[k]; if (!r) return ''; const v = [r.mattis, r.jana].filter(x => x > 0); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : ''; }
+
+/* ---------- Bilder ---------- */
+async function signPaths(paths){
+  const need = [...new Set(paths.filter(p => p && !urls[p]))]; if (!need.length || !sb) return;
+  const {data} = await sb.storage.from('fotos').createSignedUrls(need, 60 * 60 * 24 * 7);
+  for (const d of (data || [])) if (d && d.signedUrl && d.path) urls[d.path] = d.signedUrl;
+}
+async function resizeImage(file){
+  const bmp = await createImageBitmap(file);
+  const s = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return await new Promise(res => c.toBlob(res, 'image/jpeg', 0.85));
+}
+async function uploadPhoto(input, folder){
+  const f = input?.files?.[0]; if (!f) return null;
+  let blob = null; try { blob = await resizeImage(f); } catch (e) { blob = null; }
+  const type = blob ? 'image/jpeg' : (f.type || 'image/jpeg');
+  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${type === 'image/jpeg' ? 'jpg' : (type.split('/')[1] || 'jpg')}`;
+  const {error} = await sb.storage.from('fotos').upload(path, blob || f, {contentType: type, upsert: false});
+  if (error) throw error;
+  await signPaths([path]); return path;
+}
+
+/* ---------- Start ---------- */
+function renderStart(){
+  const logged = !!session;
+  $('loginCard').classList.toggle('hidden', logged || !sb);
+  $('startMain').classList.toggle('hidden', !logged);
+  const m = img('cover/mattis.jpg'), j = img('cover/jana.jpg');
+  if (logged && m && j) { $('picM').src = m; $('picJ').src = j; $('pics').classList.remove('hidden'); } else $('pics').classList.add('hidden');
+  const all = allRecipes();
+  $('tiles').innerHTML = KAP.map(k => { const n = all.filter(r => r.kap === k.code).length;
+    return `<a class="tile" href="#kap-${k.code.toLowerCase()}" style="--c:${k.color}"><span class="L">${k.code}</span><b>${esc(k.name)}</b><span>${n} ${n === 1 ? 'Rezept' : 'Rezepte'}${k.code === 'G' ? ' · Sorten' : ''}</span></a>`; }).join('');
+}
+function renderListHead(){
+  const k = KAPBY[fKap];
+  $('listHead').innerHTML = k
+    ? `<div class="band" style="--c:${k.color}"><span class="L">${k.code}</span><button class="back" type="button" data-go="">← Startseite</button><h1>${esc(k.name)}</h1></div>`
+    : `<div class="band" style="--c:#2b2622"><button class="back" type="button" data-go="">← Startseite</button><h1>Alle Rezepte</h1></div>`;
+}
+
+/* ---------- Liste ---------- */
+function renderChips(){
+  $('kapChips').innerHTML = `<button class="chip" type="button" data-k="" aria-pressed="${fKap===''}">Alle</button>` +
+    KAP.map(k => `<button class="chip" type="button" data-k="${k.code}" style="--c:${k.color}" aria-pressed="${fKap===k.code}">${esc(k.name)}</button>`).join('');
+  $('tagChips').innerHTML = Object.entries(TAGL).map(([t,l]) => `<button class="chip tag" type="button" data-t="${t}" aria-pressed="${fTags.has(t)}">${l}</button>`).join('') +
+    `<button class="chip tag" type="button" data-t="fav" aria-pressed="${fTags.has('fav')}">★ 4+</button>`;
+}
+function matches(r){
+  if (fKap && r.kap !== fKap) return false;
+  for (const t of fTags) { if (t === 'fav') { if (!(avg(r.key) >= 4)) return false; } else if (!(r.tags || []).includes(t)) return false; }
+  if (!q) return true;
+  const hay = norm([r.titel, r.von, r.quelleName, ...(r.zutaten || []).flatMap(g => g.items || [])].join(' '));
+  return norm(q).split(/\s+/).every(w => hay.includes(w));
+}
+function renderList(){
+  const rs = allRecipes().filter(matches);
+  let html = '';
+  for (const k of KAP) {
+    const items = rs.filter(r => r.kap === k.code);
+    const showSorten = k.code === 'G' && !q && !fTags.size && (fKap === '' || fKap === 'G');
+    if (!items.length && !showSorten) continue;
+    if (!fKap) html += `<div class="kap" style="--c:${k.color}"><h2>${esc(k.name)}</h2><span>${items.length} ${items.length === 1 ? 'Rezept' : 'Rezepte'}</span></div>`;
+    html += items.map(r => {
+      const a = avg(r.key);
+      const sub = [r.von, r.zeit].filter(Boolean).map(esc).join(' · ');
+      return `<a class="row" href="#${esc(r.key)}" style="--c:${k.color}">
+        <span class="nr">${esc(r.nr)}</span>
+        <span><span class="t">${esc(r.titel)}</span>${r.builtin ? '' : '<span class="new">neu</span>'}<br><span class="s">${sub}${a ? ' · ★ ' + a.toFixed(1).replace('.', ',') : ''}</span> ${pills(r.tags)}</span></a>`;
+    }).join('');
+    if (showSorten) html += `<a class="row" href="#sorten" style="--c:${k.color}"><span class="nr">☕</span><span><span class="t">Unsere Tee- &amp; Kaffeesorten</span><br><span class="s">${sorten.length} gesammelt</span></span></a>`;
+  }
+  $('list').innerHTML = html || '<p class="empty">Nichts gefunden. Anderer Suchbegriff?</p>';
+}
+
+/* ---------- Rezept ---------- */
+function starsRow(key, who, label){
+  const v = (ratings[key] || {})[who] || 0;
+  return `<div class="stars"><span class="who">${label}</span>${[1,2,3,4,5].map(n => `<button class="star ${n <= v ? 'on' : ''}" type="button" data-rate="${who}" data-n="${n}" aria-label="${label}: ${n} Sterne">★</button>`).join('')}</div>`;
+}
+function renderRecipe(key){
+  const r = allRecipes().find(x => x.key === key);
+  const v = $('v-rec');
+  if (!r) { v.innerHTML = `<button class="back" type="button" data-go="">← Startseite</button><p class="empty">${session ? 'Rezept nicht gefunden.' : 'Bitte zuerst anmelden.'}</p>`; return; }
+  const k = KAPBY[r.kap] || KAP[0];
+  const done = store.get('done-' + key) || {z: [], s: []};
+  const meta = [['Portionen', r.portionen], ['Zeit', r.zeit], ['Ofen', r.ofen]].filter(m => m[1]).map(m => `<span><b>${m[0]}</b>${esc(m[1])}</span>`).join('');
+  let zi = 0;
+  const zut = (r.zutaten || []).map(g => (g.g ? `<div class="grp">${esc(g.g)}</div>` : '') + '<ul class="zut">' + (g.items || []).map(it => { const i = zi++; const d = done.z.includes(i); return `<li class="${d ? 'done' : ''}" data-z="${i}"><input type="checkbox" ${d ? 'checked' : ''} tabindex="-1" aria-label="abgehakt"><span>${esc(it)}</span></li>`; }).join('') + '</ul>').join('');
+  const steps = '<ol class="steps">' + (r.schritte || []).map((s, i) => `<li class="${done.s.includes(i) ? 'done' : ''}" data-s="${i}">${esc(s)}</li>`).join('') + '</ol>';
+  const tipps = (r.tipps || []).length ? `<div class="box"><b>Tipps</b>${r.tipps.map(t => `<div>${esc(t)}</div>`).join('')}</div>` : '';
+  const notiz = r.notiz ? `<div class="box"><b>Notiz:</b> ${esc(r.notiz)}</div>` : '';
+  const url = safeUrl(r.quelle);
+  const src = url ? `<p class="src">Quelle: <a href="${esc(url)}" target="_blank" rel="noopener">${esc(r.quelleName || url)}</a></p>` : (r.quelleName ? `<p class="src">Quelle: ${esc(r.quelleName)}</p>` : '');
+  const fotoPath = (fotos[key] && fotos[key].path) || r.foto;
+  const photo = img(fotoPath) ? `<img class="photo" src="${esc(img(fotoPath))}" alt="Foto: ${esc(r.titel)}">` : '';
+  const n = notes[key] || {};
+  const login = !session ? '<p class="note">Bitte anmelden, um zu bewerten, Notizen und Fotos hinzuzufügen.</p>' : '';
+  v.innerHTML = `<div class="band rband" style="--c:${k.color}"><span class="L">${k.code}</span>
+      <button class="back" type="button" data-go="kap-${k.code.toLowerCase()}">← ${esc(k.name)}</button>
+      <div class="kicker">${esc(r.nr)}</div>
+      <h1>${esc(r.titel)}</h1>
+      <div class="meta">${meta}</div>
+      <div style="margin-top:8px">${r.von ? `<span class="sub">von ${esc(r.von)}</span>` : ''} ${pills(r.tags)}</div>
+    </div>
+    ${photo}
+    <div class="cols" style="--c:${k.color}">
+      <div><h3>Zutaten</h3>${zut || '<p class="note">–</p>'}</div>
+      <div><h3>Zubereitung</h3>${steps}${tipps}${notiz}</div>
+    </div>
+    ${src}
+    ${session ? `<div class="card"><h3 class="serif">Foto vom Essen</h3>
+      <p class="note" style="margin:0 0 10px">${fotoPath ? 'Ein neues Foto ersetzt das bisherige.' : 'Beim nächsten Kochen ein Foto machen und hier hochladen.'}</p>
+      <label class="btn ghost filebtn">${fotoPath ? 'Foto ersetzen' : 'Foto hinzufügen'}<input type="file" accept="image/*" id="fotoIn" hidden></label>
+      ${fotos[key] ? `<button class="btn danger" type="button" data-delfoto="${esc(key)}" style="margin-left:6px">Entfernen</button>` : ''}
+      <div class="saved" id="fotoMsg"></div></div>` : ''}
+    <div class="card"><h3 class="serif">Bewertung</h3>${login}${session ? starsRow(key, 'mattis', 'Mattis') + starsRow(key, 'jana', 'Jana') : ''}</div>
+    <div class="card"><h3 class="serif">Notizen &amp; Änderungen</h3>
+      ${session ? `<textarea id="noteText" placeholder="Was habt ihr geändert? Was passt dazu?">${esc(n.text || '')}</textarea>
+      <div class="saved" id="noteSaved">${n.at ? 'Zuletzt gespeichert: ' + esc(new Date(n.at).toLocaleDateString('de-DE')) : ''}</div>` : login}
+    </div>
+    <div class="actions">
+      ${!r.builtin && session ? `<button class="btn ghost" type="button" data-edit="${esc(r.id)}">Bearbeiten</button><button class="btn danger" type="button" data-del="${esc(r.id)}">Löschen</button>` : ''}
+      <button class="btn ghost" type="button" data-reset="${esc(key)}">Abhaken zurücksetzen</button>
+    </div>`;
+}
+
+/* ---------- Formular ---------- */
+function linesToZutaten(text){
+  const out = []; let cur = {g: '', items: []};
+  for (const raw of text.split('\n')) { const l = raw.trim(); if (!l) continue;
+    if (l.endsWith(':')) { if (cur.items.length || cur.g) out.push(cur); cur = {g: l.slice(0, -1), items: []}; } else cur.items.push(l.replace(/^[-•*]\s*/, '')); }
+  if (cur.items.length || cur.g) out.push(cur); return out;
+}
+const zutatenToLines = z => (z || []).map(g => (g.g ? g.g + ':\n' : '') + (g.items || []).join('\n')).join('\n');
+function renderForm(id){
+  const r = id ? added.find(a => a.id === id) : null;
+  const v = $('v-form'); const val = x => esc(x || '');
+  const back = r ? 'x' + esc(r.id) : '';
+  v.innerHTML = `<button class="back" type="button" data-go="${back}">← Zurück</button>
+    <h1 style="font-size:34px;margin:6px 0 4px">${r ? 'Rezept bearbeiten' : 'Neues Rezept'}</h1>
+    <p class="note">Jede Zutat und jeden Schritt in eine eigene Zeile. Eine Zeile mit Doppelpunkt am Ende wird zur Überschrift, z. B. „Für die Soße:“.</p>
+    <form class="f" id="recForm" novalidate>
+      <label>Rezeptname<input name="titel" required value="${val(r?.titel)}" placeholder="z. B. Omas Kartoffelsalat"></label>
+      <div class="two">
+        <label>Kapitel<select name="kap">${KAP.map(k => `<option value="${k.code}" ${(r?.kap || 'P') === k.code ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}</select></label>
+        <label>Von <small>(wer hat’s beigesteuert?)</small><input name="von" value="${val(r?.von)}" placeholder="z. B. Oma Mausa"></label>
+      </div>
+      <div class="two">
+        <label>Portionen<input name="portionen" value="${val(r?.portionen || '4 Portionen')}"></label>
+        <label>Zeit<input name="zeit" value="${val(r?.zeit)}" placeholder="z. B. 30 Min."></label>
+      </div>
+      <label>Ofen <small>(optional)</small><input name="ofen" value="${val(r?.ofen)}" placeholder="z. B. 200 °C Ober-/Unterhitze, 25 Min."></label>
+      <label>Zutaten<textarea name="zutaten" rows="8" placeholder="500 g Nudeln&#10;200 ml Sahne&#10;Für die Soße:&#10;2 EL Tomatenmark">${val(zutatenToLines(r?.zutaten))}</textarea></label>
+      <label>Zubereitung<textarea name="schritte" rows="8" placeholder="500 g Nudeln in Salzwasser kochen.&#10;200 ml Sahne aufkochen …">${val((r?.schritte || []).join('\n'))}</textarea></label>
+      <label>Tipps <small>(optional)</small><textarea name="tipps" rows="3">${val((r?.tipps || []).join('\n'))}</textarea></label>
+      <label>Quelle / Link <small>(optional)</small><input name="quelle" value="${val(r?.quelle || r?.quelleName)}" placeholder="https://…" inputmode="url"></label>
+      <div class="checks">${Object.entries(TAGL).map(([t,l]) => `<label><input type="checkbox" name="tag" value="${t}" ${(r?.tags || []).includes(t) ? 'checked' : ''}>${l}</label>`).join('')}</div>
+      <label>Foto <small>(optional)</small><input type="file" name="foto" accept="image/*"></label>
+      <div class="err" id="formErr"></div>
+      <div class="actions" style="margin:0"><button class="btn" type="submit" id="saveBtn">Speichern</button><button class="btn ghost" type="button" data-go="${back}">Abbrechen</button></div>
+    </form>`;
+  $('recForm').addEventListener('submit', e => { e.preventDefault(); saveRecipe(r); });
+}
+async function saveRecipe(old){
+  const f = $('recForm'); const fd = new FormData(f); const err = $('formErr'); err.textContent = '';
+  const titel = String(fd.get('titel') || '').trim();
+  if (!titel) { err.textContent = 'Bitte einen Rezeptnamen eingeben.'; return; }
+  if (!session) { err.textContent = 'Bitte zuerst anmelden.'; return; }
+  const btn = $('saveBtn'); btn.disabled = true; btn.textContent = 'Speichert …';
+  try {
+    const kap = String(fd.get('kap')); const quelle = String(fd.get('quelle') || '').trim();
+    const row = {
+      titel, kap, von: String(fd.get('von') || '').trim(),
+      nr: old && old.kap === kap ? old.nr : nextNr(kap),
+      portionen: String(fd.get('portionen') || '').trim(), zeit: String(fd.get('zeit') || '').trim(), ofen: String(fd.get('ofen') || '').trim(),
+      zutaten: linesToZutaten(String(fd.get('zutaten') || '')),
+      schritte: String(fd.get('schritte') || '').split('\n').map(s => s.trim()).filter(Boolean),
+      tipps: String(fd.get('tipps') || '').split('\n').map(s => s.trim()).filter(Boolean),
+      quelle: safeUrl(quelle), quelle_name: quelle && !safeUrl(quelle) ? quelle : '',
+      tags: fd.getAll('tag').map(String), updated_at: new Date().toISOString()
+    };
+    const foto = await uploadPhoto(f.querySelector('input[name=foto]'), 'rezepte');
+    if (foto) row.foto = foto;
+    const res = old ? await sb.from('rezepte').update(row).eq('id', old.id).select().single()
+                    : await sb.from('rezepte').insert(row).select().single();
+    if (res.error) throw res.error;
+    await loadAll();
+    location.hash = 'x' + res.data.id;
+  } catch (e) { err.textContent = 'Speichern hat nicht geklappt: ' + msg(e); }
+  finally { btn.disabled = false; btn.textContent = 'Speichern'; }
+}
+
+/* ---------- Tee & Kaffee ---------- */
+function renderSorten(){
+  const k = KAPBY.G; const v = $('v-sorte');
+  const list = sorten.slice().sort((a, b) => String(a.typ).localeCompare(String(b.typ)) || String(a.name).localeCompare(String(b.name)));
+  const st = n => '★'.repeat(Math.max(0, Math.min(5, n | 0)));
+  v.innerHTML = `<div class="band rband" style="--c:${k.color}"><span class="L">G</span><button class="back" type="button" data-go="kap-g">← ${esc(k.name)}</button><h1>Unsere Tee- &amp; Kaffeesorten</h1></div>
+    ${list.length ? list.map(s => `<div class="sorte"><div>${img(s.foto) ? `<img src="${esc(img(s.foto))}" alt="">` : `<div class="ph">${s.typ === 'Kaffee' ? 'Kaffee' : 'Tee'}</div>`}</div>
+      <div><div class="t">${esc(s.name)} <span class="s">· ${esc(s.typ)}</span></div><div class="s">${[s.marke, s.zubereitung].filter(Boolean).map(esc).join(' · ')}</div>
+      ${s.notiz ? `<div>${esc(s.notiz)}</div>` : ''}${st(s.sterne) ? `<div style="color:#C8963E">${st(s.sterne)}</div>` : ''}
+      ${session ? `<button class="back" type="button" data-delsorte="${esc(s.id)}" style="color:var(--danger);min-height:36px">Entfernen</button>` : ''}</div></div>`).join('') : '<p class="empty">Noch keine Sorten gesammelt.</p>'}
+    ${session ? `<div class="card"><h3 class="serif">Sorte hinzufügen</h3>
+    <form class="f" id="sorteForm" novalidate style="margin:0">
+      <div class="two"><label>Art<select name="typ"><option>Tee</option><option>Kaffee</option></select></label><label>Name / Sorte<input name="name" required></label></div>
+      <div class="two"><label>Marke · gekauft bei<input name="marke"></label><label>Zubereitung<input name="zubereitung" placeholder="z. B. 80 °C, 3 Min."></label></div>
+      <div class="two"><label>Notiz<input name="notiz"></label><label>Sterne<select name="sterne"><option value="0">–</option>${[1,2,3,4,5].map(n => `<option value="${n}">${'★'.repeat(n)}</option>`).join('')}</select></label></div>
+      <label>Foto vom Etikett <small>(optional)</small><input type="file" name="foto" accept="image/*"></label>
+      <div class="err" id="sorteErr"></div>
+      <div><button class="btn" type="submit" id="sorteBtn">Hinzufügen</button></div>
+    </form></div>` : ''}`;
+  const f = $('sorteForm');
+  if (f) f.addEventListener('submit', async e => {
+    e.preventDefault(); const fd = new FormData(f); const err = $('sorteErr'); err.textContent = '';
+    const name = String(fd.get('name') || '').trim(); if (!name) { err.textContent = 'Bitte einen Namen eingeben.'; return; }
+    const btn = $('sorteBtn'); btn.disabled = true;
+    try {
+      const foto = await uploadPhoto(f.querySelector('input[name=foto]'), 'sorten');
+      const {error} = await sb.from('sorten').insert({typ: String(fd.get('typ')), name, marke: String(fd.get('marke') || '').trim(), zubereitung: String(fd.get('zubereitung') || '').trim(), notiz: String(fd.get('notiz') || '').trim(), sterne: +fd.get('sterne') || 0, foto: foto || ''});
+      if (error) throw error;
+      await loadAll(); renderSorten();
+    } catch (e2) { err.textContent = 'Speichern hat nicht geklappt: ' + msg(e2); btn.disabled = false; }
+  });
+}
+
+/* ---------- Navigation ---------- */
+function route(){
+  const h = location.hash.slice(1);
+  for (const id of ['v-start', 'v-home', 'v-rec', 'v-form', 'v-sorte']) $(id).classList.add('hidden');
+  if (!h || !session) { $('v-start').classList.remove('hidden'); renderStart(); window.scrollTo(0, 0); return; }
+  if (h === 'alle' || h.startsWith('kap-')) {
+    fKap = h === 'alle' ? '' : h.slice(4).toUpperCase(); if (!KAPBY[fKap]) fKap = '';
+    $('v-home').classList.remove('hidden'); renderListHead(); renderChips(); renderList(); window.scrollTo(0, 0); return; }
+  if (h === 'neu') { $('v-form').classList.remove('hidden'); renderForm(null); }
+  else if (h.startsWith('bearbeiten-')) { $('v-form').classList.remove('hidden'); renderForm(h.slice(11)); }
+  else if (h === 'sorten') { $('v-sorte').classList.remove('hidden'); renderSorten(); }
+  else { $('v-rec').classList.remove('hidden'); renderRecipe(h); }
+  window.scrollTo(0, 0);
+}
+function rerender(){
+  const h = location.hash.slice(1);
+  if (!h || !session) renderStart();
+  else if (h === 'alle' || h.startsWith('kap-')) renderList();
+  else if (h === 'sorten') { if (!document.activeElement || !document.activeElement.closest('#sorteForm')) renderSorten(); }
+  else if (h !== 'neu' && !h.startsWith('bearbeiten-')) { const ta = $('noteText'); if (!(ta && document.activeElement === ta)) renderRecipe(h); }
+}
+window.addEventListener('hashchange', route);
+
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button, li[data-z], li[data-s]'); if (!t) return;
+  if (t.dataset.k !== undefined) { location.hash = t.dataset.k ? 'kap-' + t.dataset.k.toLowerCase() : 'alle'; return; }
+  if (t.dataset.t) { fTags.has(t.dataset.t) ? fTags.delete(t.dataset.t) : fTags.add(t.dataset.t); renderChips(); renderList(); return; }
+  if (t.dataset.go !== undefined) { location.hash = t.dataset.go; if (!t.dataset.go) route(); return; }
+  const key = location.hash.slice(1);
+  if (t.dataset.z !== undefined || t.dataset.s !== undefined) {
+    const d = store.get('done-' + key) || {z: [], s: []}; const kind = t.dataset.z !== undefined ? 'z' : 's'; const i = +t.dataset[kind];
+    d[kind] = d[kind].includes(i) ? d[kind].filter(x => x !== i) : d[kind].concat(i); store.set('done-' + key, d);
+    t.classList.toggle('done'); const cb = t.querySelector('input'); if (cb) cb.checked = t.classList.contains('done'); return;
+  }
+  if (t.dataset.reset) { store.set('done-' + t.dataset.reset, {z: [], s: []}); renderRecipe(key); return; }
+  if (t.dataset.rate && session) {
+    const cur = (ratings[key] || {})[t.dataset.rate] || 0; const n = +t.dataset.n;
+    ratings[key] = {mattis: 0, jana: 0, ...(ratings[key] || {}), [t.dataset.rate]: cur === n ? 0 : n}; renderRecipe(key);
+    const {error} = await sb.from('bewertungen').upsert({key, mattis: ratings[key].mattis, jana: ratings[key].jana, updated_at: new Date().toISOString()});
+    if (error) alertMsg('Bewertung konnte nicht gespeichert werden.');
+    return;
+  }
+  if (t.dataset.edit) { location.hash = 'bearbeiten-' + t.dataset.edit; return; }
+  if (t.dataset.del) {
+    if (t.dataset.confirm !== '1') { t.dataset.confirm = '1'; t.textContent = 'Wirklich löschen?'; return; }
+    const r = added.find(a => a.id === t.dataset.del);
+    const {error} = await sb.from('rezepte').delete().eq('id', t.dataset.del);
+    if (error) { t.textContent = 'Löschen ging nicht'; return; }
+    if (r && r.foto) await sb.storage.from('fotos').remove([r.foto]);
+    await loadAll(); location.hash = 'kap-' + (r ? r.kap.toLowerCase() : ''); return;
+  }
+  if (t.dataset.delfoto) {
+    if (t.dataset.confirm !== '1') { t.dataset.confirm = '1'; t.textContent = 'Wirklich entfernen?'; return; }
+    const k = t.dataset.delfoto; const p = fotos[k] && fotos[k].path;
+    const {error} = await sb.from('fotos').delete().eq('key', k);
+    if (error) { t.textContent = 'Ging nicht'; return; }
+    if (p) await sb.storage.from('fotos').remove([p]);
+    delete fotos[k]; renderRecipe(key); return;
+  }
+  if (t.dataset.delsorte) {
+    if (t.dataset.confirm !== '1') { t.dataset.confirm = '1'; t.textContent = 'Wirklich entfernen?'; return; }
+    const s = sorten.find(x => x.id === t.dataset.delsorte);
+    const {error} = await sb.from('sorten').delete().eq('id', t.dataset.delsorte);
+    if (!error && s && s.foto) await sb.storage.from('fotos').remove([s.foto]);
+    await loadAll();
+  }
+});
+function alertMsg(text){ const s = $('noteSaved') || $('fotoMsg'); if (s) s.textContent = text; }
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'fotoIn' || !session) return;
+  const key = location.hash.slice(1); const m = $('fotoMsg'); m.textContent = 'Foto wird hochgeladen …';
+  try {
+    const old = fotos[key] && fotos[key].path;
+    const path = await uploadPhoto(e.target, 'essen');
+    if (!path) { m.textContent = ''; return; }
+    const {error} = await sb.from('fotos').upsert({key, path, updated_at: new Date().toISOString()});
+    if (error) throw error;
+    if (old) await sb.storage.from('fotos').remove([old]);
+    fotos[key] = {path}; renderRecipe(key);
+  } catch (e2) { m.textContent = 'Hochladen hat nicht geklappt: ' + msg(e2); }
+});
+let noteTimer = null;
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') { q = e.target.value.trim(); renderList(); return; }
+  if (e.target.id === 'noteText' && session) {
+    const key = location.hash.slice(1); const text = e.target.value; $('noteSaved').textContent = 'Wird gespeichert …';
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(async () => {
+      const at = new Date().toISOString();
+      const {error} = await sb.from('notizen').upsert({key, text, updated_at: at});
+      const s = $('noteSaved');
+      if (error) { if (s) s.textContent = 'Konnte nicht speichern.'; } else { notes[key] = {text, at: Date.parse(at)}; if (s) s.textContent = 'Gespeichert'; }
+    }, 900);
+  }
+});
+$('sq').addEventListener('keydown', e => { if (e.key === 'Enter') { q = e.target.value.trim(); $('q').value = q; location.hash = 'alle'; } });
+$('sq').addEventListener('input', e => { if (e.target.value.trim().length >= 3) { q = e.target.value.trim(); $('q').value = q; location.hash = 'alle'; setTimeout(() => { const i = $('q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 30); } });
+$('addBtn').addEventListener('click', () => { location.hash = 'neu'; });
+$('addBtn2').addEventListener('click', () => { location.hash = 'neu'; });
+
+/* ---------- Anmeldung & Daten ---------- */
+async function loadAll(){
+  if (!session) return;
+  const [r, b, n, f, s] = await Promise.all(['rezepte', 'bewertungen', 'notizen', 'fotos', 'sorten'].map(t => sb.from(t).select('*')));
+  const err = [r, b, n, f, s].find(x => x.error);
+  if (err) { $('status').textContent = $('status2').textContent = 'Daten konnten nicht geladen werden: ' + msg(err.error); }
+  else { $('status').textContent = $('status2').textContent = ''; }
+  added = (r.data || []).filter(a => a.titel && KAPBY[a.kap]).map(a => ({...a, quelleName: a.quelle_name || '', zutaten: a.zutaten || [], schritte: a.schritte || [], tipps: a.tipps || [], tags: a.tags || []}));
+  ratings = Object.fromEntries((b.data || []).map(x => [x.key, {mattis: x.mattis || 0, jana: x.jana || 0}]));
+  notes = Object.fromEntries((n.data || []).map(x => [x.key, {text: x.text || '', at: Date.parse(x.updated_at)}]));
+  fotos = Object.fromEntries((f.data || []).map(x => [x.key, {path: x.path}]));
+  sorten = s.data || [];
+  try { await signPaths(['cover/mattis.jpg', 'cover/jana.jpg', ...Object.values(fotos).map(x => x.path), ...added.map(a => a.foto), ...sorten.map(x => x.foto)]); } catch (e) {}
+  rerender();
+}
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault(); const fd = new FormData(e.target); const err = $('loginErr'); err.textContent = '';
+  const btn = $('loginBtn'); btn.disabled = true; btn.textContent = 'Meldet an …';
+  const {error} = await sb.auth.signInWithPassword({email: String(fd.get('email') || '').trim(), password: String(fd.get('password') || '')});
+  btn.disabled = false; btn.textContent = 'Anmelden';
+  if (error) err.textContent = /invalid/i.test(error.message) ? 'E-Mail oder Passwort stimmt nicht.' : 'Anmelden ging nicht: ' + error.message;
+});
+$('logout').addEventListener('click', async () => { await sb.auth.signOut(); });
+
+if (!window.supabase || !CFG.url || /DEIN-PROJEKT/.test(CFG.url)) {
+  $('status2').textContent = 'Noch nicht eingerichtet: Bitte in config.js die Supabase-Adresse und den Schlüssel eintragen.';
+  renderStart();
+} else {
+  sb = window.supabase.createClient(CFG.url, CFG.key, {auth: {persistSession: true, autoRefreshToken: true}});
+  sb.auth.onAuthStateChange((ev, s) => {
+    const was = !!session; session = s;
+    if (session && !was) loadAll().then(route);
+    if (!session) { added = []; ratings = {}; notes = {}; fotos = {}; sorten = []; route(); }
+  });
+  sb.auth.getSession().then(({data}) => { session = data.session; route(); if (session) loadAll(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && session) loadAll(); });
+}
+route();
+}
+</script>
+</body>
+</html>
