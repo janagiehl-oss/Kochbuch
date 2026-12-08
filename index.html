@@ -21,7 +21,7 @@
    PICTURE: Rezeptliste mit Kapitel-Laschen am Rand; Rezeptansicht wie das gedruckte Blatt
    COLOUR and TYPE: Weiß/Nachtgrau, Tinte, die acht Kapitelfarben aus dem Druck; Caladea + Inter
    LAYOUT: eine Spalte bis 760px, oben Suche + Laschen, darunter Kapitel; Formular in einer Spalte */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16171a);--paper:light-dark(#faf8f5,#1e2024);--ink:light-dark(#2b2622,#ece8e3);--muted:light-dark(#7a716a,#a39b93);--line:light-dark(#e4ddd4,#34363b);--soft:light-dark(#f4efe7,#25272c);--danger:#b5523b}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16171a);--paper:light-dark(#faf8f5,#1e2024);--ink:light-dark(#2b2622,#ece8e3);--muted:light-dark(#7a716a,#a39b93);--line:light-dark(#e4ddd4,#34363b);--soft:light-dark(#f4efe7,#25272c);--danger:#b5523b;--pk:#6E9A6A;--pkt:light-dark(#4b7448,#a9cfa5);--pkbg:light-dark(#e3efe0,#26332a);--bl:#4A7AA8;--blt:light-dark(#34618c,#9cc0e3);--blbg:light-dark(#e1ecf6,#24303c);--gr:#5E8C61}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
@@ -36,7 +36,9 @@ header p{margin:4px 0 0;color:var(--muted)}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
 .search{display:flex;gap:8px}
 .search input{flex:1;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--paper);font-size:16px}
-.btn{height:46px;border-radius:12px;border:0;padding:0 16px;font-weight:600;cursor:pointer;background:var(--ink);color:var(--bg);white-space:nowrap}
+.btn{height:46px;border-radius:12px;border:0;padding:0 16px;font-weight:600;cursor:pointer;background:var(--gr);color:#fff;white-space:nowrap}
+.btn.pk{background:var(--pk);border-radius:999px}.btn.bl{background:var(--bl);border-radius:999px}
+.btn.ghost.pk{background:var(--pkbg);color:var(--pkt)}.btn.ghost.bl{background:var(--blbg);color:var(--blt)}
 .btn.ghost{background:var(--soft);color:var(--ink)}
 .btn.danger{background:transparent;color:var(--danger);border:1px solid var(--danger)}
 .btn:focus-visible,.chip:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.row:focus-visible{outline:3px solid #3F7C8C;outline-offset:2px}
@@ -44,7 +46,7 @@ header p{margin:4px 0 0;color:var(--muted)}
 .chip{flex:none;min-height:36px;border-radius:999px;border:1.5px solid var(--c,var(--line));background:transparent;padding:4px 12px;font-size:14px;font-weight:600;color:var(--c,var(--ink));cursor:pointer}
 .chip[aria-pressed=true]{background:var(--c,var(--ink));color:#fff}
 .chip.tag{--c:var(--muted);font-weight:500}
-.chip.tag[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.tag[aria-pressed=true]{background:var(--muted);color:#fff;border-color:var(--muted)}
 .note{font-size:14px;color:var(--muted);margin:10px 0}
 .kap{margin:26px 0 8px;display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--c);padding-bottom:4px}
 .kap h2{font-size:24px;margin:0;color:var(--c)}
@@ -137,6 +139,8 @@ body{font-size:17px}
 .band .meta,.band .meta b{color:#fff}.band .meta b{opacity:.75}
 .band .sub{opacity:.9;font-size:15px}
 .band .pill{background:rgba(255,255,255,.95)}
+.band.soft{background:var(--sbg);color:var(--ink)}.band.soft .back{color:var(--st)}.band.soft h1{color:var(--ink)}.band.soft .sub{color:var(--muted);opacity:1}
+.band.pk{--sbg:var(--pkbg);--st:var(--pkt)}.band.bl{--sbg:var(--blbg);--st:var(--blt)}.band.cr{--sbg:var(--soft);--st:var(--muted)}
 .rband{margin-bottom:26px;border-bottom:0}
 .bar{padding:14px 0 10px}
 .row{grid-template-columns:58px 1fr;gap:14px;padding:16px 0;min-height:74px}
@@ -157,6 +161,49 @@ body{font-size:17px}
 @media(max-width:600px){.row{grid-template-columns:52px 1fr}}
 @media(prefers-reduced-motion:no-preference){.view{animation:fade .18s ease-out}@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}}
 
+/* ---- Wochenplan & Einkauf ---- */
+.planbtns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:22px 0 0}
+.pbtn{border-radius:26px;padding:16px;text-decoration:none;background:var(--pkbg);color:var(--ink);display:flex;flex-direction:column;justify-content:flex-start;gap:12px;min-height:118px}
+.pbtn svg{color:var(--pk)}.pbtn.ek svg{color:var(--bl)}
+.pbtn.ek{background:var(--blbg)}.pbtn b{font-family:Caladea,serif;font-size:21px;display:block}.pbtn span{font-size:14px;color:var(--muted)}
+.weeknav{display:flex;align-items:center;gap:10px;margin-top:10px;position:relative}
+.weeknav b{font-size:16px}.weeknav span{opacity:.8;font-size:14px;flex:1;white-space:nowrap}
+.wbtn{width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);color:var(--pkt);font-size:24px;cursor:pointer}
+.pending{background:var(--pkbg);border-radius:12px;padding:12px 14px;margin:16px 0;font-size:15px}
+.day{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:12px 0}
+.day.today{border-color:var(--pk);border-width:2px}
+.dhead{font-size:15px;margin-bottom:6px}.dhead b{font-family:Caladea,serif;font-size:19px;margin-right:4px}
+.slot{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px dotted var(--line)}
+.slot .sl{font-size:13px;color:var(--muted);padding-top:12px}
+.sitems{display:flex;flex-direction:column;gap:6px}
+.pitem{display:flex;align-items:center;gap:8px;border-left:5px solid var(--c);background:var(--paper);border-radius:10px;padding:6px 6px 6px 8px;min-height:48px}
+.pitem.bought{opacity:.6}
+.pchk input,.ritem>input{width:22px;height:22px;accent-color:var(--pk)}
+.pbody{flex:1;display:flex;flex-direction:column;gap:4px;padding:2px 0}
+.ptitle{text-decoration:none;font-weight:600;line-height:1.3}
+.prow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.plbl{font-size:13px;color:var(--muted)}
+.badge{font-size:11px;background:var(--soft);border-radius:6px;padding:1px 6px;color:var(--muted);font-weight:500;white-space:nowrap}
+.por{display:flex;align-items:center;gap:2px;font-size:14px;white-space:nowrap}
+.por button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:17px}
+.por span{min-width:20px;text-align:center}
+.px{width:36px;height:36px;border:0;background:none;color:var(--muted);font-size:22px;cursor:pointer;flex:none}
+.padd{align-self:flex-start;min-height:40px;border:1px dashed var(--pk);background:none;border-radius:999px;padding:0 14px;color:var(--pkt);cursor:pointer;font-size:14px}
+.sticky{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));margin:20px 0 30px;display:flex;justify-content:center}
+.sticky .btn{box-shadow:0 6px 20px rgba(0,0,0,.16);height:54px;padding:0 24px;border-radius:999px}
+.sticky .btn:disabled{opacity:.45}
+.pickrow{width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.kgrp{margin:18px 0}.kgrp h3{font-family:Caladea,serif;font-size:20px;margin:0 0 4px;padding-bottom:4px;border-bottom:2px solid var(--bl)}
+.kgrp.vorrat h3{color:var(--muted);border-color:var(--line)}
+.ritem,.eitem{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.rmain{flex:1;display:flex;flex-direction:column}
+.rtext{border:0;border-bottom:1px solid transparent;background:none;font-size:17px;padding:6px 0;width:100%;border-radius:0}
+.rtext:focus{outline:none;border-bottom-color:var(--bl)}
+.rsrc{font-size:12px;color:var(--muted)}
+.addrow{display:flex;gap:8px}.addrow input{flex:1;height:50px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--paper);font-size:17px}
+.addrow .btn{width:54px;font-size:24px;padding:0;border-radius:999px}
+.echk{width:30px;height:30px;border-radius:50%;border:2px solid var(--bl);background:none;cursor:pointer;flex:none;font-weight:700;color:#fff;display:grid;place-items:center}
+.eitem.done .echk{background:var(--bl);border-color:var(--bl)}
+.eitem.done .rtext{text-decoration:line-through;color:var(--muted)}
 /* ---- extern: Anmeldung, iPhone-Ränder ---- */
 body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 .bar{top:env(safe-area-inset-top)}
@@ -195,6 +242,7 @@ body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bot
         <input id="sq" type="search" placeholder="Rezept oder Zutat suchen …" aria-label="Suchen" autocomplete="off">
         <button class="btn" id="addBtn2" type="button">+ Rezept</button>
       </div>
+      <div class="planbtns"><a class="pbtn" href="#plan"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><circle cx="8.5" cy="13.5" r=".9" fill="currentColor"/><circle cx="12" cy="13.5" r=".9" fill="currentColor"/><circle cx="15.5" cy="13.5" r=".9" fill="currentColor"/></svg><div><b>Wochenplan</b><span id="planInfo">Gerichte für die Woche</span></div></a><a class="pbtn ek" href="#einkauf"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><div><b>Einkaufsliste</b><span id="ekInfo">&nbsp;</span></div></a></div>
       <div class="tiles" id="tiles"></div>
       <div class="alllink"><a class="btn ghost" href="#alle" style="display:inline-flex;align-items:center;text-decoration:none">Alle Rezepte von A bis Z</a></div>
       <p style="text-align:center"><button class="out" type="button" id="logout">Abmelden</button></p>
@@ -217,6 +265,10 @@ body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bot
   <section id="v-rec" class="view hidden"></section>
   <section id="v-form" class="view hidden"></section>
   <section id="v-sorte" class="view hidden"></section>
+  <section id="v-plan" class="view hidden"></section>
+  <section id="v-pick" class="view hidden"></section>
+  <section id="v-review" class="view hidden"></section>
+  <section id="v-einkauf" class="view hidden"></section>
 </main>
 <div class="stripes" id="stripes2"></div>
 
@@ -246,8 +298,12 @@ const msg = e => (e && e.message) ? e.message : String(e || 'Unbekannter Fehler'
 $('stripes').innerHTML = $('stripes2').innerHTML = KAP.map(k => `<i style="background:${k.color}"></i>`).join('');
 
 function allRecipes(){
-  const ext = added.map(a => ({...a, builtin: false, key: 'x' + a.id}));
-  return BUILTIN.concat(ext).sort((a, b) => KAP.findIndex(k => k.code === a.kap) - KAP.findIndex(k => k.code === b.kap) || String(a.nr).localeCompare(String(b.nr)));
+  const ovr = new Map(added.filter(a => a.ersetzt).map(a => [a.ersetzt, a]));
+  const base = BUILTIN.map(b => { const o = ovr.get(b.key); if (!o) return b;
+    return {...b, titel: o.titel, von: o.von || '', portionen: o.portionen || '', zeit: o.zeit || '', ofen: o.ofen || '', zutaten: o.zutaten, schritte: o.schritte, tipps: o.tipps,
+      quelle: o.quelle || '', quelleName: o.quelleName || '', tags: o.tags, foto: o.foto || '', ov: o.id, geaendert: true}; });
+  const ext = added.filter(a => !a.ersetzt).map(a => ({...a, builtin: false, key: 'x' + a.id}));
+  return base.concat(ext).sort((a, b) => KAP.findIndex(k => k.code === a.kap) - KAP.findIndex(k => k.code === b.kap) || String(a.nr).localeCompare(String(b.nr)));
 }
 function nextNr(kap){
   let max = 0;
@@ -282,6 +338,8 @@ async function uploadPhoto(input, folder){
 
 /* ---------- Start ---------- */
 function renderStart(){
+  if ($('ekInfo')) { const o = einkauf.filter(x => !x.erledigt).length; $('ekInfo').textContent = o ? o + ' offen' : 'leer'; }
+  if ($('planInfo')) { const w = weekDays(0).map(iso); const n = plan.filter(p => w.includes(p.datum)).length; $('planInfo').textContent = n ? n + (n === 1 ? ' Gericht' : ' Gerichte') + ' diese Woche' : 'Noch nichts geplant'; }
   const logged = !!session;
   $('loginCard').classList.toggle('hidden', logged || !sb);
   $('startMain').classList.toggle('hidden', !logged);
@@ -295,7 +353,7 @@ function renderListHead(){
   const k = KAPBY[fKap];
   $('listHead').innerHTML = k
     ? `<div class="band" style="--c:${k.color}"><span class="L">${k.code}</span><button class="back" type="button" data-go="">← Startseite</button><h1>${esc(k.name)}</h1></div>`
-    : `<div class="band" style="--c:#2b2622"><button class="back" type="button" data-go="">← Startseite</button><h1>Alle Rezepte</h1></div>`;
+    : `<div class="band soft cr"><button class="back" type="button" data-go="">← Startseite</button><h1>Alle Rezepte</h1></div>`;
 }
 
 /* ---------- Liste ---------- */
@@ -357,11 +415,12 @@ function renderRecipe(key){
   const login = !session ? '<p class="note">Bitte anmelden, um zu bewerten, Notizen und Fotos hinzuzufügen.</p>' : '';
   v.innerHTML = `<div class="band rband" style="--c:${k.color}"><span class="L">${k.code}</span>
       <button class="back" type="button" data-go="kap-${k.code.toLowerCase()}">← ${esc(k.name)}</button>
-      <div class="kicker">${esc(r.nr)}</div>
+      <div class="kicker">${esc(r.nr)}${r.geaendert ? ' · von euch geändert' : ''}</div>
       <h1>${esc(r.titel)}</h1>
       <div class="meta">${meta}</div>
       <div style="margin-top:8px">${r.von ? `<span class="sub">von ${esc(r.von)}</span>` : ''} ${pills(r.tags)}</div>
     </div>
+    ${session ? `<div class="actions" style="margin:0 0 18px"><button class="btn pk" type="button" data-zumplan="${esc(key)}">+ Zum Wochenplan</button></div>` : ''}
     ${photo}
     <div class="cols" style="--c:${k.color}">
       <div><h3>Zutaten</h3>${zut || '<p class="note">–</p>'}</div>
@@ -379,7 +438,9 @@ function renderRecipe(key){
       <div class="saved" id="noteSaved">${n.at ? 'Zuletzt gespeichert: ' + esc(new Date(n.at).toLocaleDateString('de-DE')) : ''}</div>` : login}
     </div>
     <div class="actions">
-      ${!r.builtin && session ? `<button class="btn ghost" type="button" data-edit="${esc(r.id)}">Bearbeiten</button><button class="btn danger" type="button" data-del="${esc(r.id)}">Löschen</button>` : ''}
+      ${session ? (r.builtin
+        ? `<button class="btn ghost" type="button" data-edit="${esc(key)}">Bearbeiten</button>${r.ov ? `<button class="btn danger" type="button" data-orig="${esc(r.ov)}">Original wiederherstellen</button>` : ''}`
+        : `<button class="btn ghost" type="button" data-edit="${esc(r.id)}">Bearbeiten</button><button class="btn danger" type="button" data-del="${esc(r.id)}">Löschen</button>`) : ''}
       <button class="btn ghost" type="button" data-reset="${esc(key)}">Abhaken zurücksetzen</button>
     </div>`;
 }
@@ -393,16 +454,18 @@ function linesToZutaten(text){
 }
 const zutatenToLines = z => (z || []).map(g => (g.g ? g.g + ':\n' : '') + (g.items || []).join('\n')).join('\n');
 function renderForm(id){
-  const r = id ? added.find(a => a.id === id) : null;
+  const r = !id ? null : (added.find(a => a.id === id && !a.ersetzt) || allRecipes().find(x => x.builtin && x.key === id) || null);
   const v = $('v-form'); const val = x => esc(x || '');
-  const back = r ? 'x' + esc(r.id) : '';
+  const isB = !!(r && r.builtin);
+  const back = r ? (isB ? esc(r.key) : 'x' + esc(r.id)) : '';
   v.innerHTML = `<button class="back" type="button" data-go="${back}">← Zurück</button>
     <h1 style="font-size:34px;margin:6px 0 4px">${r ? 'Rezept bearbeiten' : 'Neues Rezept'}</h1>
+    ${isB ? '<p class="note">Das Original aus dem Buch bleibt erhalten – über „Original wiederherstellen“ kommst du jederzeit zurück.</p>' : ''}
     <p class="note">Jede Zutat und jeden Schritt in eine eigene Zeile. Eine Zeile mit Doppelpunkt am Ende wird zur Überschrift, z. B. „Für die Soße:“.</p>
     <form class="f" id="recForm" novalidate>
       <label>Rezeptname<input name="titel" required value="${val(r?.titel)}" placeholder="z. B. Omas Kartoffelsalat"></label>
       <div class="two">
-        <label>Kapitel<select name="kap">${KAP.map(k => `<option value="${k.code}" ${(r?.kap || 'P') === k.code ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}</select></label>
+        <label>Kapitel<select name="kap" ${isB ? 'disabled' : ''}>${KAP.map(k => `<option value="${k.code}" ${(r?.kap || 'P') === k.code ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}</select></label>
         <label>Von <small>(wer hat’s beigesteuert?)</small><input name="von" value="${val(r?.von)}" placeholder="z. B. Oma Mausa"></label>
       </div>
       <div class="two">
@@ -428,7 +491,9 @@ async function saveRecipe(old){
   if (!session) { err.textContent = 'Bitte zuerst anmelden.'; return; }
   const btn = $('saveBtn'); btn.disabled = true; btn.textContent = 'Speichert …';
   try {
-    const kap = String(fd.get('kap')); const quelle = String(fd.get('quelle') || '').trim();
+    const isB = !!(old && old.builtin);
+    const kap = isB ? old.kap : String(fd.get('kap')); const quelle = String(fd.get('quelle') || '').trim();
+    const sameSrc = old && quelle === String(old.quelle || old.quelleName || '');
     const row = {
       titel, kap, von: String(fd.get('von') || '').trim(),
       nr: old && old.kap === kap ? old.nr : nextNr(kap),
@@ -436,16 +501,18 @@ async function saveRecipe(old){
       zutaten: linesToZutaten(String(fd.get('zutaten') || '')),
       schritte: String(fd.get('schritte') || '').split('\n').map(s => s.trim()).filter(Boolean),
       tipps: String(fd.get('tipps') || '').split('\n').map(s => s.trim()).filter(Boolean),
-      quelle: safeUrl(quelle), quelle_name: quelle && !safeUrl(quelle) ? quelle : '',
+      quelle: safeUrl(quelle), quelle_name: sameSrc ? (old.quelleName || '') : (quelle && !safeUrl(quelle) ? quelle : ''),
       tags: fd.getAll('tag').map(String), updated_at: new Date().toISOString()
     };
     const foto = await uploadPhoto(f.querySelector('input[name=foto]'), 'rezepte');
     if (foto) row.foto = foto;
-    const res = old ? await sb.from('rezepte').update(row).eq('id', old.id).select().single()
+    if (isB) row.ersetzt = old.key;
+    const oid = isB ? old.ov : old && old.id;
+    const res = oid ? await sb.from('rezepte').update(row).eq('id', oid).select().single()
                     : await sb.from('rezepte').insert(row).select().single();
     if (res.error) throw res.error;
     await loadAll();
-    location.hash = 'x' + res.data.id;
+    location.hash = isB ? old.key : 'x' + res.data.id;
   } catch (e) { err.textContent = 'Speichern hat nicht geklappt: ' + msg(e); }
   finally { btn.disabled = false; btn.textContent = 'Speichern'; }
 }
@@ -483,10 +550,228 @@ function renderSorten(){
   });
 }
 
+/* ---------- Wochenplan & Einkaufsliste ---------- */
+let plan = [], einkauf = [], weekOff = 0, pickSlot = null, pendingKey = null, review = null;
+const SLOTS = [['mittag', 'Mittag'], ['abend', 'Abend']];
+const TAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const todayIso = () => iso(new Date());
+function weekDays(off){
+  const d = new Date(); d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + off * 7);
+  return [...Array(7)].map((_, i) => { const x = new Date(d); x.setDate(d.getDate() + i); return x; });
+}
+const recByKey = k => allRecipes().find(r => r.key === k);
+function basePortions(r){ const m = String(r?.portionen || '').match(/^(\d+)\s*Portion/); return m ? +m[1] : 0; }
+
+/* Zutaten zerlegen: Menge, Einheit, Name */
+const FRAC = {'½': .5, '¼': .25, '¾': .75, '⅓': 1/3, '⅔': 2/3, '⅛': .125};
+const UNITS = ['kg','g','ml','l','EL','TL','Pck.','Päckchen','Packung','Packungen','Bund','Dose','Dosen','Glas','Gläser','Becher','Prise','Prisen','Zehe','Zehen','Stück','Stiele','Zweig','Zweige','Handvoll','Tafel','Stange','Stangen','Kopf','Rolle','Rollen','Spritzer','Tasse','Tassen','Würfel','Hefeblock'];
+const VORRAT = /^(salz|pfeffer|meersalz|salz und pfeffer|öl|olivenöl|pflanzenöl|sonnenblumenöl|speiseöl|öl zum braten|wasser|heißes wasser|kaltes wasser|eiskaltes wasser|zucker|brauner zucker|mehl|backpulver|vanillezucker|speisestärke|maisstärke|essig|paprikapulver|paprikapulver edelsüß|oregano|thymian, getr\.|muskat|chiliflocken|chilipulver|kreuzkümmel|zimt|lorbeerblatt|kräuter der provence|baharat.*|limettenpfeffer|butter oder öl zum ausbacken|butter zum anrösten|fett oder backpapier.*|butter für die form|mehl zum ausrollen|mehl zur teigverarbeitung)$/i;
+const KATS = [
+  ['Konserven & Trockenes', /(nüsse|nuss|kerne|pinienkerne|cashew|haselnuss|walnuss|erdnüsse|sesam|dose|stückige|passierte|getrocknete tomaten|tomatenmark|kidneybohnen|\bmais\b|oliven|kokosmilch|sojaso|sriracha|sweet-chili|austernso|brühe|pesto|kichererbsen|linsen|krokant|sauerkirschen|glas |reisessig|apfelessig|balsamico|senf|honig|ahornsirup|agavendicksaft|erdnussbutter|sesamöl|sambal|tabasco|röstzwiebeln|hefeflocken|kala namak|sojamehl)/i],
+  ['Obst & Gemüse', /(zwiebel|knoblauch|paprika|zucchini|aubergine|tomate|kartoffel|möhre|karotte|gurke|salat|rucola|spinat|brokkoli|lauch|kürbis|pilz|champignon|avocado|limette|zitrone|apfel|äpfel|banane|melone|petersilie|basilikum|minze|koriander|schnittlauch|rosmarin|thymian|ingwer|chili|sellerie|bohnen|pak choi|kohl|mango|kräuter|sprossen|frühlingszwiebel|schalotte|edamame|beeren|kirschen)/i],
+  ['Kühlregal', /(milch|sahne|butter|käse|feta|mozzarella|parmesan|gorgonzola|quark|joghurt|schmand|crème|creme|frischkäse|\beier?\b|eigelb|tofu|gnocchi|schupfnudeln|maultaschen|blätterteig|pecorino|emmentaler|cheddar|margarine|hefe|pflanzendrink|pflanzliche sahne|kochsahne|reibekäse|veganes hack)/i],
+  ['Fleisch & Wurst', /(hack|speck|schinken|hähnchen|würstchen|guanciale|pancetta|rind|schwein)/i],
+  ['Brot, Nudeln & Reis', /(nudel|spaghetti|linguine|penne|farfalle|rigatoni|lasagne|reis|couscous|tortilla|brot|baguette|reispapier|glasnudel|haferflocken|haferfleks|kölln|grieß|vollkornmehl|dinkelmehl|roggenmehl)/i],
+  ['Backen & Süßes', /(schokolade|kakao|vanille|puderzucker|marmelade|kuvertüre|sahnesteif|kirschwasser|schokoraspel)/i],
+];
+const kategorie = name => (KATS.find(([, re]) => re.test(name)) || ['Sonstiges'])[0];
+const KAT_ORDER = ['Obst & Gemüse', 'Kühlregal', 'Fleisch & Wurst', 'Brot, Nudeln & Reis', 'Konserven & Trockenes', 'Backen & Süßes', 'Sonstiges'];
+
+function parseLine(line){
+  let s = String(line).trim().replace(/^ca\.\s*/i, '');
+  const numRe = /^(\d+(?:[.,]\d+)?)?\s*([½¼¾⅓⅔⅛])?/;
+  const m = s.match(numRe); let n = null;
+  if (m && (m[1] || m[2]) && !/^\d+\s*[–-]\s*\d/.test(s) && !/^\d+\s*[x×]/.test(s)) {
+    n = (m[1] ? parseFloat(m[1].replace(',', '.')) : 0) + (m[2] ? FRAC[m[2]] : 0);
+    s = s.slice(m[0].length).trim();
+  } else if (/^\d/.test(s)) return {n: null, unit: '', name: String(line).trim(), raw: true};
+  let unit = '';
+  if (n !== null) { const u = UNITS.find(u => s === u || s.startsWith(u + ' ')); if (u) { unit = u; s = s.slice(u.length).trim(); } }
+  return {n, unit, name: s, raw: n === null};
+}
+function splitVorrat(line){
+  // "Salz, Pfeffer, Muskat" ohne Mengen → einzelne Einträge
+  if (/^\d|^[½¼¾⅓⅔⅛]/.test(line.trim()) || !/[,]| und /.test(line)) return [line];
+  const parts = line.split(/,\s*| und /).map(x => x.trim()).filter(Boolean);
+  return parts.every(p => p.split(' ').length <= 3) ? parts : [line];
+}
+const CONTAINER = /(dose|glas|packung|pck|becher|tüte|flasche)/i;
+const cleanName = n => String(n).replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+const noun = n => { const w = cleanName(n).replace(/,.*$/, '').split(' '); return w[w.length - 1] || n; };
+const stem = w => w.toLowerCase().replace(/(en|n|e|s)$/, '');
+const mergeKey = (name, unit) => {
+  const u = unit === 'kg' ? 'g' : unit === 'l' ? 'ml' : unit.replace(/(n|en|e|s|\.)$/, '');
+  if (CONTAINER.test(name)) return cleanName(name).toLowerCase() + '|' + u;
+  return stem(noun(name)) + '|' + u;
+};
+const UNIT_PL = {Prise: 'Prisen', Zehe: 'Zehen', Dose: 'Dosen', Stange: 'Stangen', Zweig: 'Zweige', Rolle: 'Rollen', Tasse: 'Tassen', Packung: 'Packungen'};
+function pluralNoun(w){ if (/(n|s|i|a|o|u|er)$/i.test(w)) return w; if (/e$/i.test(w)) return w + 'n'; if (/el$/i.test(w)) return w + 'n'; return w; }
+function fmtNum(x){
+  if (Math.abs(x - Math.round(x)) < 0.01) return String(Math.round(x));
+  const f = Object.entries(FRAC).find(([, v]) => Math.abs((x % 1) - v) < 0.02);
+  if (f) return (Math.floor(x) ? Math.floor(x) : '') + f[0];
+  return x.toFixed(1).replace('.', ',');
+}
+function fmtAmount(n, unit){
+  if (unit === 'g' && n >= 1000) return fmtNum(n / 1000) + ' kg';
+  if (unit === 'ml' && n >= 1000) return fmtNum(n / 1000) + ' l';
+  if (unit === 'g' || unit === 'ml') n = n >= 100 ? Math.round(n / 10) * 10 : Math.round(n);
+  return fmtNum(n) + (unit ? ' ' + unit : '');
+}
+function buildList(entries){
+  const items = new Map();
+  for (const e of entries) {
+    const r = recByKey(e.rezept_key); if (!r) continue;
+    const base = basePortions(r); const f = base ? (e.portionen || base) / base : 1;
+    for (const g of r.zutaten || []) for (const raw of g.items || []) for (const line of splitVorrat(raw)) {
+      const p = parseLine(line);
+      const vorrat = VORRAT.test(p.name.trim()) || VORRAT.test(line.trim()) || (!p.raw && /^(TL|Prise|Prisen)$/.test(p.unit));
+      const unit = p.unit === 'kg' ? 'g' : p.unit === 'l' ? 'ml' : p.unit;
+      const mult = p.unit === 'kg' || p.unit === 'l' ? 1000 : 1;
+      const key = p.raw ? 'raw|' + line.toLowerCase() : mergeKey(p.name, unit);
+      const it = items.get(key) || {names: [], unit, n: 0, raw: p.raw, line, quellen: new Set(), vorrat, kat: vorrat ? 'Vorrat' : kategorie(p.name)};
+      if (!p.raw) { it.n += p.n * mult * f; it.names.push(cleanName(p.name)); }
+      it.quellen.add(r.titel); items.set(key, it);
+    }
+  }
+  return [...items.values()].map(it => {
+    if (it.raw) return {text: it.line, kat: it.kat, quelle: [...it.quellen].join(', '), mit: !it.vorrat};
+    const uniq = [...new Set(it.names)];
+    let name = uniq.length === 1 ? uniq[0] : noun(uniq[0]);
+    if (!it.unit && it.n > 1) { const pl = it.names.map(noun).find(w => /(n|en)$/.test(w) && stem(w) === stem(noun(name))); const parts = name.split(' '); parts[parts.length - 1] = pl || pluralNoun(parts[parts.length - 1]); name = parts.join(' '); }
+    const unit = it.n > 1 && UNIT_PL[it.unit] ? UNIT_PL[it.unit] : it.unit;
+    return {text: `${fmtAmount(it.n, unit)} ${name}`.trim(), kat: it.kat, quelle: [...it.quellen].join(', '), mit: !it.vorrat};
+  });
+}
+
+/* Ansichten */
+function renderPlan(){
+  const days = weekDays(weekOff); const v = $('v-plan');
+  const label = `${days[0].getDate()}.${days[0].getMonth() + 1}. – ${days[6].getDate()}.${days[6].getMonth() + 1}.`;
+  const pend = pendingKey && recByKey(pendingKey);
+  const sel = plan.filter(p => p.auswahl);
+  v.innerHTML = `<div class="band soft pk"><button class="back" type="button" data-go="">← Startseite</button><h1>Wochenplan</h1>
+      <div class="weeknav"><button type="button" class="wbtn" data-week="-1" aria-label="Vorige Woche">‹</button><b>${weekOff === 0 ? 'Diese Woche' : weekOff === 1 ? 'Nächste Woche' : weekOff === -1 ? 'Letzte Woche' : 'Woche'}</b><span>${label}</span><button type="button" class="wbtn" data-week="1" aria-label="Nächste Woche">›</button></div></div>
+    ${pend ? `<div class="pending">„${esc(pend.titel)}“ einplanen – tippe auf einen freien Platz. <button class="out" type="button" data-pcancel="1">Abbrechen</button></div>` : ''}
+    <p class="note">Haken setzen = für diesen Einkauf. Danach unten „Einkaufsliste erstellen“.</p>
+    ${days.map((d, i) => { const ds = iso(d);
+      return `<div class="day ${ds === todayIso() ? 'today' : ''}"><div class="dhead"><b>${TAGE[i]}</b> ${d.getDate()}.${d.getMonth() + 1}.${ds === todayIso() ? ' · heute' : ''}</div>
+      ${SLOTS.map(([slot, sl]) => { const es = plan.filter(p => p.datum === ds && p.slot === slot);
+        return `<div class="slot"><span class="sl">${sl}</span><div class="sitems">
+          ${es.map(p => { const r = recByKey(p.rezept_key); const k = r ? KAPBY[r.kap] : null; const base = basePortions(r);
+            return `<div class="pitem ${p.eingekauft ? 'bought' : ''}" style="--c:${k ? k.color : '#7a716a'}">
+              <label class="pchk"><input type="checkbox" data-psel="${esc(p.id)}" ${p.auswahl ? 'checked' : ''} aria-label="Für Einkauf auswählen"></label>
+              <div class="pbody"><a class="ptitle" href="#${esc(p.rezept_key)}">${esc(r ? r.titel : p.titel || 'Rezept')}</a>
+              <div class="prow">${base ? `<span class="por"><button type="button" data-pmin="${esc(p.id)}" aria-label="Weniger Portionen">−</button><span>${p.portionen || base}</span><button type="button" data-pplus="${esc(p.id)}" aria-label="Mehr Portionen">+</button></span><span class="plbl">Portionen</span>` : ''}${p.eingekauft ? '<span class="badge">eingekauft</span>' : ''}</div></div>
+              <button type="button" class="px" data-pdel="${esc(p.id)}" aria-label="Aus dem Plan entfernen">×</button></div>`; }).join('')}
+          <button type="button" class="padd" data-padd="${ds}|${slot}">${pend ? 'Hier einplanen' : '+ Gericht'}</button></div></div>`; }).join('')}</div>`; }).join('')}
+    <div class="sticky"><button class="btn pk" type="button" data-mklist="1" ${sel.length ? '' : 'disabled'}>Einkaufsliste erstellen${sel.length ? ` (${sel.length} ${sel.length === 1 ? 'Gericht' : 'Gerichte'})` : ''}</button></div>`;
+}
+function renderPick(){
+  const v = $('v-pick'); const t = pickSlot || {};
+  const d = t.datum ? new Date(t.datum + 'T12:00') : null;
+  v.innerHTML = `<div class="band soft pk"><button class="back" type="button" data-go="plan">← Wochenplan</button><h1>Gericht wählen</h1>
+    <div class="sub">${d ? `${TAGE[(d.getDay() + 6) % 7]} ${d.getDate()}.${d.getMonth() + 1}. · ${t.slot === 'mittag' ? 'Mittag' : 'Abend'}` : ''}</div></div>
+    <div class="search" style="margin:14px 0"><input id="pq" type="search" placeholder="Rezept suchen …" autocomplete="off"></div><div id="plist"></div>`;
+  const draw = () => { const qq = norm($('pq').value);
+    $('plist').innerHTML = allRecipes().filter(r => !qq || norm(r.titel + ' ' + (r.zutaten || []).flatMap(g => g.items || []).join(' ')).includes(qq))
+      .map(r => `<button type="button" class="row pickrow" data-pick="${esc(r.key)}" style="--c:${KAPBY[r.kap].color}"><span class="nr">${esc(r.nr)}</span><span><span class="t">${esc(r.titel)}</span><br><span class="s">${esc(r.zeit || '')}</span></span></button>`).join(''); };
+  $('pq').addEventListener('input', draw); draw();
+}
+function renderReview(){
+  const v = $('v-review');
+  if (!review) { location.hash = 'plan'; return; }
+  const groups = KAT_ORDER.concat('Vorrat').map(k => [k, review.items.map((it, i) => ({...it, i})).filter(it => it.kat === k)]).filter(g => g[1].length);
+  v.innerHTML = `<div class="band soft pk"><button class="back" type="button" data-go="plan">← Wochenplan</button><h1>Liste prüfen</h1>
+      <div class="sub">Für: ${review.gerichte.map(esc).join(' · ')}</div></div>
+    <p class="note">Mengen und Namen kannst du direkt ändern. Häkchen weg = kommt nicht auf die Liste. Vorrat (Salz, Öl …) ist erst mal abgewählt.</p>
+    ${groups.map(([k, its]) => `<div class="kgrp${k === 'Vorrat' ? ' vorrat' : ''}"><h3>${k === 'Vorrat' ? 'Vorrat – habt ihr das da?' : esc(k)}</h3>
+      ${its.map(it => `<div class="ritem"><input type="checkbox" data-rmit="${it.i}" ${it.mit ? 'checked' : ''} aria-label="Mitnehmen">
+        <div class="rmain"><input class="rtext" data-rtext="${it.i}" value="${esc(it.text)}" aria-label="Eintrag"><span class="rsrc">${esc(it.quelle)}</span></div>
+        <button type="button" class="px" data-rdel="${it.i}" aria-label="Entfernen">×</button></div>`).join('')}</div>`).join('')}
+    <div class="card"><h3 class="serif">Noch etwas dazu?</h3><form class="addrow" id="revAdd"><input id="revNew" placeholder="z. B. Kaffee, Spülmittel, 1 kg Äpfel" autocomplete="off"><button class="btn bl" type="submit">+</button></form></div>
+    <div class="sticky"><button class="btn bl" type="button" data-commit="1">Auf die Einkaufsliste (${review.items.filter(x => x.mit).length})</button></div>`;
+  $('revAdd').addEventListener('submit', e => { e.preventDefault(); const t = $('revNew').value.trim(); if (!t) return;
+    review.items.push({text: t, kat: kategorie(t), quelle: 'von Hand', mit: true}); renderReview(); $('revNew').focus(); });
+}
+function renderEinkauf(){
+  const v = $('v-einkauf');
+  const open = einkauf.filter(x => !x.erledigt).length, done = einkauf.length - open;
+  const bare = t => String(t).replace(/^(ca\.\s*)?[\d.,½¼¾⅓⅔⅛\s–-]*(kg|g|ml|l|EL|TL|Pck\.|Bund|Dosen?|Glas|Becher|Prisen?|Stück|Spritzer)?\s+/i, '').toLowerCase();
+  const groups = KAT_ORDER.concat('Vorrat').map(k => [k, einkauf.filter(x => (x.kategorie || 'Sonstiges') === k).sort((a, b) => (a.erledigt - b.erledigt) || bare(a.text).localeCompare(bare(b.text), 'de'))]).filter(g => g[1].length);
+  v.innerHTML = `<div class="band soft bl"><button class="back" type="button" data-go="">← Startseite</button><h1>Einkaufsliste</h1><div class="sub">${open} offen${done ? ` · ${done} erledigt` : ''}</div></div>
+    <form class="addrow" id="ekAdd" style="margin:16px 0"><input id="ekNew" placeholder="Etwas hinzufügen …" autocomplete="off"><button class="btn bl" type="submit">+</button></form>
+    ${groups.length ? groups.map(([k, its]) => `<div class="kgrp"><h3>${esc(k)}</h3>${its.map(x => `<div class="eitem ${x.erledigt ? 'done' : ''}">
+        <button type="button" class="echk" data-edone="${esc(x.id)}" aria-label="${x.erledigt ? 'Wieder offen' : 'Abhaken'}">${x.erledigt ? '✓' : ''}</button>
+        <div class="rmain"><input class="rtext" data-etext="${esc(x.id)}" value="${esc(x.text)}" aria-label="Eintrag bearbeiten">${x.quelle ? `<span class="rsrc">${esc(x.quelle)}</span>` : ''}</div>
+        <button type="button" class="px" data-edel="${esc(x.id)}" aria-label="Löschen">×</button></div>`).join('')}</div>`).join('')
+      : '<p class="empty">Die Liste ist leer. Im Wochenplan Gerichte auswählen oder oben etwas eintragen.</p>'}
+    ${done ? `<div class="actions"><button class="btn ghost bl" type="button" data-eclear="1">Abgehakte entfernen (${done})</button></div>` : ''}`;
+  $('ekAdd').addEventListener('submit', async e => { e.preventDefault(); const t = $('ekNew').value.trim(); if (!t) return;
+    $('ekNew').value = ''; const {error} = await sb.from('einkauf').insert({text: t, kategorie: kategorie(t), quelle: '', erledigt: false});
+    if (!error) { await loadPlan(); renderEinkauf(); $('ekNew').focus(); } });
+}
+async function loadPlan(){
+  if (!session) return;
+  const [p, e] = await Promise.all([sb.from('plan').select('*'), sb.from('einkauf').select('*')]);
+  if (!p.error) plan = (p.data || []).map(x => ({...x, auswahl: planSel.has(x.id) ? planSel.get(x.id) : (!x.eingekauft && x.datum >= todayIso())}));
+  if (!e.error) einkauf = e.data || [];
+}
+const planSel = new Map();
+
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button, input[type=checkbox]'); if (!t || !session) return;
+  const d = t.dataset;
+  if (d.week) { weekOff += +d.week; renderPlan(); return; }
+  if (d.pcancel) { pendingKey = null; renderPlan(); return; }
+  if (d.zumplan) { pendingKey = d.zumplan; weekOff = 0; location.hash = 'plan'; return; }
+  if (d.padd) { const [datum, slot] = d.padd.split('|');
+    if (pendingKey) { await addPlan(datum, slot, pendingKey); pendingKey = null; renderPlan(); }
+    else { pickSlot = {datum, slot}; location.hash = 'plan-wahl'; } return; }
+  if (d.pick) { if (pickSlot) await addPlan(pickSlot.datum, pickSlot.slot, d.pick); location.hash = 'plan'; return; }
+  if (d.psel) { planSel.set(d.psel, t.checked); const p = plan.find(x => x.id === d.psel); if (p) p.auswahl = t.checked; renderPlan(); return; }
+  if (d.pmin || d.pplus) { const id = d.pmin || d.pplus; const p = plan.find(x => x.id === id); if (!p) return;
+    const base = basePortions(recByKey(p.rezept_key)) || 4; p.portionen = Math.max(1, (p.portionen || base) + (d.pplus ? 1 : -1)); renderPlan();
+    await sb.from('plan').update({portionen: p.portionen}).eq('id', id); return; }
+  if (d.pdel) { await sb.from('plan').delete().eq('id', d.pdel); planSel.delete(d.pdel); await loadPlan(); renderPlan(); return; }
+  if (d.mklist) { const sel = plan.filter(p => p.auswahl);
+    review = {plan: sel.map(p => p.id), gerichte: sel.map(p => recByKey(p.rezept_key)?.titel || ''), items: buildList(sel)};
+    location.hash = 'pruefen'; return; }
+  if (d.rmit !== undefined && review) { review.items[+d.rmit].mit = t.checked; const b = document.querySelector('[data-commit]'); if (b) b.textContent = `Auf die Einkaufsliste (${review.items.filter(x => x.mit).length})`; return; }
+  if (d.rdel !== undefined && review) { review.items.splice(+d.rdel, 1); renderReview(); return; }
+  if (d.commit && review) { t.disabled = true;
+    const rows = review.items.filter(x => x.mit && x.text.trim()).map(x => ({text: x.text.trim(), kategorie: x.kat === 'Vorrat' ? kategorie(x.text) : x.kat, quelle: x.quelle, erledigt: false}));
+    const {error} = rows.length ? await sb.from('einkauf').insert(rows) : {error: null};
+    if (error) { t.disabled = false; t.textContent = 'Speichern ging nicht – nochmal versuchen'; return; }
+    for (const id of review.plan) { await sb.from('plan').update({eingekauft: true}).eq('id', id); planSel.delete(id); }
+    review = null; await loadPlan(); location.hash = 'einkauf'; return; }
+  if (d.edone) { const x = einkauf.find(y => y.id === d.edone); if (!x) return; x.erledigt = !x.erledigt; renderEinkauf();
+    await sb.from('einkauf').update({erledigt: x.erledigt}).eq('id', x.id); return; }
+  if (d.edel) { await sb.from('einkauf').delete().eq('id', d.edel); einkauf = einkauf.filter(y => y.id !== d.edel); renderEinkauf(); return; }
+  if (d.eclear) { if (d.confirm !== '1') { t.dataset.confirm = '1'; t.textContent = 'Wirklich entfernen?'; return; }
+    for (const x of einkauf.filter(y => y.erledigt)) await sb.from('einkauf').delete().eq('id', x.id);
+    await loadPlan(); renderEinkauf(); return; }
+});
+document.addEventListener('change', async e => {
+  const d = e.target.dataset;
+  if (d.rtext !== undefined && review) { review.items[+d.rtext].text = e.target.value; return; }
+  if (d.etext) { const x = einkauf.find(y => y.id === d.etext); const t = e.target.value.trim();
+    if (x && t && t !== x.text) { x.text = t; await sb.from('einkauf').update({text: t}).eq('id', x.id); } }
+});
+async function addPlan(datum, slot, key){
+  const r = recByKey(key);
+  const {data, error} = await sb.from('plan').insert({datum, slot, rezept_key: key, titel: r ? r.titel : '', portionen: basePortions(r) || null, eingekauft: false}).select().single();
+  if (!error && data) planSel.set(data.id, true);
+  await loadPlan();
+}
+setInterval(async () => { if (session && location.hash === '#einkauf' && document.visibilityState === 'visible' && !(document.activeElement && document.activeElement.matches('input'))) { await loadPlan(); renderEinkauf(); } }, 15000);
+
 /* ---------- Navigation ---------- */
 function route(){
   const h = location.hash.slice(1);
-  for (const id of ['v-start', 'v-home', 'v-rec', 'v-form', 'v-sorte']) $(id).classList.add('hidden');
+  for (const id of ['v-start', 'v-home', 'v-rec', 'v-form', 'v-sorte', 'v-plan', 'v-pick', 'v-review', 'v-einkauf']) $(id).classList.add('hidden');
   if (!h || !session) { $('v-start').classList.remove('hidden'); renderStart(); window.scrollTo(0, 0); return; }
   if (h === 'alle' || h.startsWith('kap-')) {
     fKap = h === 'alle' ? '' : h.slice(4).toUpperCase(); if (!KAPBY[fKap]) fKap = '';
@@ -494,6 +779,10 @@ function route(){
   if (h === 'neu') { $('v-form').classList.remove('hidden'); renderForm(null); }
   else if (h.startsWith('bearbeiten-')) { $('v-form').classList.remove('hidden'); renderForm(h.slice(11)); }
   else if (h === 'sorten') { $('v-sorte').classList.remove('hidden'); renderSorten(); }
+  else if (h === 'plan') { $('v-plan').classList.remove('hidden'); renderPlan(); }
+  else if (h === 'plan-wahl') { $('v-pick').classList.remove('hidden'); renderPick(); }
+  else if (h === 'pruefen') { $('v-review').classList.remove('hidden'); renderReview(); }
+  else if (h === 'einkauf') { $('v-einkauf').classList.remove('hidden'); renderEinkauf(); }
   else { $('v-rec').classList.remove('hidden'); renderRecipe(h); }
   window.scrollTo(0, 0);
 }
@@ -502,6 +791,9 @@ function rerender(){
   if (!h || !session) renderStart();
   else if (h === 'alle' || h.startsWith('kap-')) renderList();
   else if (h === 'sorten') { if (!document.activeElement || !document.activeElement.closest('#sorteForm')) renderSorten(); }
+  else if (h === 'plan') renderPlan();
+  else if (h === 'einkauf') { if (!(document.activeElement && document.activeElement.matches('input'))) renderEinkauf(); }
+  else if (h === 'plan-wahl' || h === 'pruefen') {}
   else if (h !== 'neu' && !h.startsWith('bearbeiten-')) { const ta = $('noteText'); if (!(ta && document.activeElement === ta)) renderRecipe(h); }
 }
 window.addEventListener('hashchange', route);
@@ -526,6 +818,14 @@ document.addEventListener('click', async e => {
     return;
   }
   if (t.dataset.edit) { location.hash = 'bearbeiten-' + t.dataset.edit; return; }
+  if (t.dataset.orig) {
+    if (t.dataset.confirm !== '1') { t.dataset.confirm = '1'; t.textContent = 'Wirklich? Deine Änderungen gehen verloren'; return; }
+    const o = added.find(a => a.id === t.dataset.orig);
+    const {error} = await sb.from('rezepte').delete().eq('id', t.dataset.orig);
+    if (error) { t.textContent = 'Das ging nicht'; return; }
+    if (o && o.foto) await sb.storage.from('fotos').remove([o.foto]);
+    await loadAll(); route(); return;
+  }
   if (t.dataset.del) {
     if (t.dataset.confirm !== '1') { t.dataset.confirm = '1'; t.textContent = 'Wirklich löschen?'; return; }
     const r = added.find(a => a.id === t.dataset.del);
@@ -595,6 +895,7 @@ async function loadAll(){
   notes = Object.fromEntries((n.data || []).map(x => [x.key, {text: x.text || '', at: Date.parse(x.updated_at)}]));
   fotos = Object.fromEntries((f.data || []).map(x => [x.key, {path: x.path}]));
   sorten = s.data || [];
+  try { await loadPlan(); } catch (e) {}
   try { await signPaths(['cover/mattis.jpg', 'cover/jana.jpg', ...Object.values(fotos).map(x => x.path), ...added.map(a => a.foto), ...sorten.map(x => x.foto)]); } catch (e) {}
   rerender();
 }
