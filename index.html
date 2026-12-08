@@ -100,6 +100,10 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
 .f .checks label{display:flex;gap:6px;align-items:center;font-weight:500}
 .f .checks input{width:20px;height:20px}
 .err{color:var(--danger);font-size:14px;min-height:20px}
+.f .hint{font-weight:400;font-size:13px;color:var(--gr)}.f .hint:empty{display:none}.f .hint b{font-weight:700}
+.btn.small{height:38px;font-size:14px;padding:0 12px;margin-top:4px;justify-self:start}
+.imp{margin:14px 0 6px}.improw{display:flex;gap:8px}.improw input{flex:1;min-width:0;height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
+.imp details{margin-top:10px}.imp summary{cursor:pointer;color:var(--muted);font-size:14px}.imp textarea{margin-top:8px}
 .sorte{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .sorte img,.sorte .ph{width:72px;height:72px;border-radius:10px;object-fit:cover;background:var(--soft);display:grid;place-items:center;font-size:12px;color:var(--muted);text-align:center}
 .sorte .t{font-weight:600}.sorte .s{font-size:14px;color:var(--muted)}
@@ -461,6 +465,13 @@ function renderForm(id){
   v.innerHTML = `<button class="back" type="button" data-go="${back}">← Zurück</button>
     <h1 style="font-size:34px;margin:6px 0 4px">${r ? 'Rezept bearbeiten' : 'Neues Rezept'}</h1>
     ${isB ? '<p class="note">Das Original aus dem Buch bleibt erhalten – über „Original wiederherstellen“ kommst du jederzeit zurück.</p>' : ''}
+    ${!r ? `<div class="card imp"><h3 class="serif">Aus dem Internet übernehmen</h3>
+      <p class="note" style="margin-top:0">Link der Rezeptseite einfügen – Zutaten, Schritte und Zeit werden eingetragen und auf 4 Portionen umgerechnet.</p>
+      <div class="improw"><input id="impUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://…"><button class="btn" id="impBtn" type="button">Übernehmen</button></div>
+      <details><summary>Kein Link? Rezepttext einfügen</summary>
+        <textarea id="impText" rows="6" placeholder="Rezept aus einer Nachricht, Instagram oder von einer Webseite kopieren und hier einfügen"></textarea>
+        <button class="btn ghost" id="impTextBtn" type="button" style="margin-top:8px">Text übernehmen</button></details>
+      <div class="saved" id="impMsg" aria-live="polite"></div></div>` : ''}
     <p class="note">Jede Zutat und jeden Schritt in eine eigene Zeile. Eine Zeile mit Doppelpunkt am Ende wird zur Überschrift, z. B. „Für die Soße:“.</p>
     <form class="f" id="recForm" novalidate>
       <label>Rezeptname<input name="titel" required value="${val(r?.titel)}" placeholder="z. B. Omas Kartoffelsalat"></label>
@@ -469,12 +480,12 @@ function renderForm(id){
         <label>Von <small>(wer hat’s beigesteuert?)</small><input name="von" value="${val(r?.von)}" placeholder="z. B. Oma Mausa"></label>
       </div>
       <div class="two">
-        <label>Portionen<input name="portionen" value="${val(r?.portionen || '4 Portionen')}"></label>
+        <label>Portionen<input name="portionen" value="${val(r?.portionen || '4 Portionen')}"><span id="portMsg" class="hint" aria-live="polite"></span></label>
         <label>Zeit<input name="zeit" value="${val(r?.zeit)}" placeholder="z. B. 30 Min."></label>
       </div>
       <label>Ofen <small>(optional)</small><input name="ofen" value="${val(r?.ofen)}" placeholder="z. B. 200 °C Ober-/Unterhitze, 25 Min."></label>
       <label>Zutaten<textarea name="zutaten" rows="8" placeholder="500 g Nudeln&#10;200 ml Sahne&#10;Für die Soße:&#10;2 EL Tomatenmark">${val(zutatenToLines(r?.zutaten))}</textarea></label>
-      <label>Zubereitung<textarea name="schritte" rows="8" placeholder="500 g Nudeln in Salzwasser kochen.&#10;200 ml Sahne aufkochen …">${val((r?.schritte || []).join('\n'))}</textarea></label>
+      <label>Zubereitung <small>(Mengen passen sich an, wenn du sie bei den Zutaten änderst)</small><textarea name="schritte" rows="8" placeholder="500 g Nudeln in Salzwasser kochen.&#10;200 ml Sahne aufkochen …">${val((r?.schritte || []).join('\n'))}</textarea><span id="syncMsg" class="hint" aria-live="polite"></span></label>
       <label>Tipps <small>(optional)</small><textarea name="tipps" rows="3">${val((r?.tipps || []).join('\n'))}</textarea></label>
       <label>Quelle / Link <small>(optional)</small><input name="quelle" value="${val(r?.quelle || r?.quelleName)}" placeholder="https://…" inputmode="url"></label>
       <div class="checks">${Object.entries(TAGL).map(([t,l]) => `<label><input type="checkbox" name="tag" value="${t}" ${(r?.tags || []).includes(t) ? 'checked' : ''}>${l}</label>`).join('')}</div>
@@ -483,6 +494,7 @@ function renderForm(id){
       <div class="actions" style="margin:0"><button class="btn" type="submit" id="saveBtn">Speichern</button><button class="btn ghost" type="button" data-go="${back}">Abbrechen</button></div>
     </form>`;
   $('recForm').addEventListener('submit', e => { e.preventDefault(); saveRecipe(r); });
+  wireFormHelpers();
 }
 async function saveRecipe(old){
   const f = $('recForm'); const fd = new FormData(f); const err = $('formErr'); err.textContent = '';
@@ -515,6 +527,134 @@ async function saveRecipe(old){
     location.hash = isB ? old.key : 'x' + res.data.id;
   } catch (e) { err.textContent = 'Speichern hat nicht geklappt: ' + msg(e); }
   finally { btn.disabled = false; btn.textContent = 'Speichern'; }
+}
+
+/* ---------- Mengen: Anleitung mitziehen, umrechnen, Import ---------- */
+const AMT_N = '(?:\\d+(?:[.,]\\d+)?\\s*[½¼¾⅓⅔⅛]?|[½¼¾⅓⅔⅛])';
+const AMT_RE = new RegExp('^(ca\\.\\s*)?(' + AMT_N + ')(?:\\s*[–-]\\s*(' + AMT_N + '))?(?=\\s|$)');
+function toNum(t){ const x = String(t).replace(/\s/g, ''); const m = x.match(/^(\d+(?:[.,]\d+)?)?([½¼¾⅓⅔⅛])?$/); if (!m) return NaN; return (m[1] ? parseFloat(m[1].replace(',', '.')) : 0) + (m[2] ? FRAC[m[2]] : 0); }
+function splitAmt(line){
+  const s = String(line).trim(); const m = s.match(AMT_RE); if (!m) return null;
+  let rest = s.slice(m[0].length).trim(); let unit = '';
+  const u = UNITS.find(u => rest === u || rest.startsWith(u + ' ')); if (u) { unit = u; rest = rest.slice(u.length).trim(); }
+  return {ca: m[1] || '', a: toNum(m[2]), b: m[3] ? toNum(m[3]) : null, unit, amt: s.slice(0, s.length - rest.length).trim(), name: rest};
+}
+function scaleLine(line, f){
+  const p = splitAmt(line); if (!p || !isFinite(p.a) || /^[*•-]/.test(line)) return line;
+  let unit = p.unit, name = p.name; const top = (p.b !== null && isFinite(p.b) ? p.b : p.a) * f;
+  if (p.a <= 1 && top > 1) {   // „1 Dose“ → „2 Dosen“, „1 Zwiebel“ → „2 Zwiebeln“
+    if (UNIT_PL[unit]) unit = UNIT_PL[unit];
+    else if (!unit && name) { const core = name.split(/[,(]/)[0].trim(); const w = core.split(' ').pop();
+      if (/^[A-ZÄÖÜ]/.test(w)) { const pl = pluralNoun(w); if (pl !== w) name = name.replace(new RegExp('(^|\\s)' + reEsc(w) + '(?![a-zäöüß])'), '$1' + pl); } }
+  }
+  const amt = p.b !== null && isFinite(p.b) ? fmtNum(p.a * f) + '–' + fmtNum(p.b * f) + (unit ? ' ' + unit : '') : fmtAmount(p.a * f, unit);
+  return (p.ca + amt + (name ? ' ' + name : '')).trim();
+}
+const itemLines = t => String(t || '').split('\n').map(l => l.trim()).filter(l => l && !l.endsWith(':'));
+const nameKey = n => cleanName(n).toLowerCase().replace(/,.*$/, '').trim();
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const stemsOf = n => [...new Set(cleanName(n).toLowerCase().replace(/,.*$/, '').split(/[^a-zäöüß]+/).filter(w => w.length >= 4).map(w => w.replace(/(en|e|n|s)$/, '')))];
+function syncSteps(oldText, newText, stepsText){
+  const olds = itemLines(oldText).map(l => ({l, p: splitAmt(l)})).filter(x => x.p && x.p.name);
+  const news = itemLines(newText).map(l => ({l, p: splitAmt(l)})).filter(x => x.p && x.p.name);
+  const used = new Set(), changes = [];
+  for (const n of news) {
+    let i = olds.findIndex((o, j) => !used.has(j) && nameKey(o.p.name) === nameKey(n.p.name));
+    if (i < 0) i = olds.findIndex((o, j) => !used.has(j) && stem(noun(o.p.name)) === stem(noun(n.p.name)));
+    if (i < 0) continue; used.add(i);
+    const o = olds[i]; if (o.p.amt === n.p.amt) continue;
+    const rank = olds.slice(0, i).filter(x => nameKey(x.p.name) === nameKey(o.p.name)).length;
+    changes.push({from: o.p.amt, to: n.p.amt, oldName: o.p.name, newName: n.p.name, name: cleanName(n.p.name).replace(/,.*$/, ''), stems: stemsOf(o.p.name), rank});
+  }
+  // Alle Fundstellen im ursprünglichen Text bestimmen, dann von hinten nach vorn ersetzen
+  const reps = [], done = [];
+  for (const c of changes) {
+    if (!c.stems.length) continue;
+    const re = new RegExp('(^|[^\\d,.½¼¾⅓⅔⅛])(' + reEsc(c.from) + ')(?=(?:\\s+(?![\\d½¼¾⅓⅔⅛])[^\\s.;:!?]+){0,3}?\\s+[^\\s.;:!?]*(?:' + c.stems.map(reEsc).join('|') + '))', 'gi');
+    const hits = [...stepsText.matchAll(re)]; const h = hits[c.rank];
+    if (!h) continue;
+    const at = h.index + h[1].length; let len = h[2].length, to = c.to;
+    // „1 Zwiebel“ → „2 Zwiebeln“: steht der alte Name direkt dahinter, wird er mit ersetzt
+    const after = stepsText.slice(at + len);
+    if (c.oldName !== c.newName && after.startsWith(' ' + c.oldName) && !/[a-zäöüß]/i.test(after.charAt(c.oldName.length + 1))) { len += 1 + c.oldName.length; to += ' ' + c.newName; }
+    if (reps.some(r => at < r.at + r.len && r.at < at + len)) continue;
+    reps.push({at, len, to}); done.push(c);
+  }
+  let text = stepsText;
+  for (const r of reps.sort((a, b) => b.at - a.at)) text = text.slice(0, r.at) + r.to + text.slice(r.at + r.len);
+  return {text, changes: done};
+}
+function portNum(t){ const m = String(t || '').match(/(\d+)/); return m ? +m[1] : 0; }
+function scaleZutatenText(t, f){ return String(t).split('\n').map(l => l.trim().endsWith(':') ? l : scaleLine(l, f)).join('\n'); }
+
+function wireFormHelpers(){
+  const f = $('recForm'); if (!f) return;
+  const zt = f.querySelector('[name=zutaten]'), st = f.querySelector('[name=schritte]'), pt = f.querySelector('[name=portionen]');
+  const sm = $('syncMsg'), pm = $('portMsg');
+  let snap = zt.value, portSnap = pt.value;
+  const apply = (before, after) => {
+    const r = syncSteps(before, after, st.value);
+    if (r.changes.length) { st.value = r.text;
+      sm.innerHTML = r.changes.length > 3 ? `${r.changes.length} Mengen in der Zubereitung angepasst.`
+        : 'In der Zubereitung angepasst: ' + r.changes.map(c => `${esc(c.from)} → <b>${esc(c.to)}</b> ${esc(c.name)}`).join(' · '); }
+    return r;
+  };
+  zt.addEventListener('focus', () => { snap = zt.value; });
+  zt.addEventListener('change', () => { apply(snap, zt.value); snap = zt.value; });
+  pt.addEventListener('focus', () => { portSnap = pt.value; });
+  pt.addEventListener('change', () => {
+    const a = portNum(portSnap), b = portNum(pt.value); pm.innerHTML = '';
+    if (!a || !b || a === b || !zt.value.trim()) return;
+    pm.innerHTML = `<button type="button" class="btn ghost small" id="scaleBtn">Zutaten von ${a} auf ${b} Portionen umrechnen</button>`;
+    $('scaleBtn').addEventListener('click', () => { const before = zt.value; zt.value = scaleZutatenText(before, b / a); snap = zt.value;
+      const r = apply(before, zt.value); pm.textContent = `Auf ${b} Portionen umgerechnet${r.changes.length ? ', Mengen in der Zubereitung mit angepasst' : ''}. Bitte kurz prüfen.`; });
+  });
+  const imp = $('impBtn'); if (!imp) return;
+  const fill = (d, how) => {
+    const set = (n, v) => { if (v) f.querySelector(`[name=${n}]`).value = v; };
+    set('titel', d.titel); set('zeit', d.zeit); set('quelle', d.quelle || d.quelleName);
+    let z = (d.zutaten || []).join('\n'); let s = (d.schritte || []).join('\n'); let note = '';
+    if (d.portionen && d.portionen !== 4) { const before = z; z = scaleZutatenText(z, 4 / d.portionen); s = syncSteps(before, z, s).text; note = ` Von ${d.portionen} auf 4 Portionen umgerechnet.`; }
+    else if (!d.portionen) note = ' Portionenzahl stand nicht dabei – bitte prüfen.';
+    zt.value = z; st.value = s; pt.value = '4 Portionen'; snap = z; portSnap = pt.value;
+    $('impMsg').textContent = `${how}: ${(d.zutaten || []).length} Zutaten, ${(d.schritte || []).length} Schritte.${note} Kapitel wählen, prüfen, speichern.`;
+    f.querySelector('[name=titel]').scrollIntoView({behavior: 'smooth', block: 'center'});
+  };
+  imp.addEventListener('click', async () => {
+    const url = $('impUrl').value.trim(); const m = $('impMsg');
+    if (!/^https?:\/\//i.test(url)) { m.textContent = 'Bitte den kompletten Link einfügen (beginnt mit https://).'; return; }
+    imp.disabled = true; imp.textContent = 'Lädt …'; m.textContent = '';
+    try {
+      const {data, error} = await sb.functions.invoke('rezept-import', {body: {url}});
+      if (error) { let t = ''; try { t = (await error.context.json()).error; } catch (e) {}
+        throw new Error(t || (/404|not found/i.test(error.message) ? 'Die Import-Funktion ist in Supabase noch nicht eingerichtet.' : error.message)); }
+      if (!data || !(data.zutaten || []).length) throw new Error('Keine Zutaten gefunden. Kopier den Rezepttext und füge ihn unten ein.');
+      fill(data, 'Übernommen');
+    } catch (e) { m.textContent = msg(e); }
+    finally { imp.disabled = false; imp.textContent = 'Übernehmen'; }
+  });
+  $('impTextBtn').addEventListener('click', () => {
+    const d = parseRecipeText($('impText').value);
+    if (!d.zutaten.length && !d.schritte.length) { $('impMsg').textContent = 'Im Text wurde nichts erkannt.'; return; }
+    fill(d, 'Aus dem Text übernommen');
+  });
+}
+function parseRecipeText(t){
+  const lines = String(t || '').split('\n').map(l => l.replace(/^[\s•·*▢☐□-]+/, '').trim()).filter(Boolean);
+  const isZ = l => /^(zutaten|ingredients|einkaufsliste)\b/i.test(l) && l.length < 40;
+  const isS = l => /^(zubereitung|anleitung|so geht'?s|so wird'?s gemacht|instructions|method|schritte|arbeitsschritte)\b/i.test(l) && l.length < 40;
+  const pm = String(t).match(/(\d+)\s*(Portionen|Personen|Port\.|servings)/i);
+  const zi = lines.findIndex(isZ), si = lines.findIndex(isS);
+  let titel = '', zut = [], st = [];
+  const isIng = l => (splitAmt(l) && l.length < 70 && !/[.!]$/.test(l)) || (l.length < 35 && !/[.!:]$/.test(l) && l.split(' ').length <= 4);
+  if (zi >= 0 && si > zi) { titel = zi > 0 ? lines[0] : ''; zut = lines.slice(zi + 1, si); st = lines.slice(si + 1); }
+  else {
+    let i = 0; if (lines[0] && !splitAmt(lines[0]) && lines[0].length < 70) { titel = lines[0]; i = 1; }
+    for (; i < lines.length; i++) { const l = lines[i]; if (isZ(l) || isS(l) || /^\d+\s*(Portionen|Personen)/i.test(l)) continue; (st.length === 0 && isIng(l) ? zut : st).push(l); }
+  }
+  st = st.map(l => l.replace(/^(schritt\s*)?\d+[.):]?\s+/i, '')).filter(l => !/^\d+$/.test(l));
+  zut = zut.filter(l => !/^\d+\s*(Portionen|Personen)/i.test(l)).map(l => l.endsWith(':') ? l : l.replace(/\s{2,}/g, ' '));
+  return {titel, portionen: pm ? +pm[1] : 0, zeit: '', zutaten: zut, schritte: st};
 }
 
 /* ---------- Tee & Kaffee ---------- */
@@ -607,7 +747,7 @@ const mergeKey = (name, unit) => {
   return stem(noun(name)) + '|' + u;
 };
 const UNIT_PL = {Prise: 'Prisen', Zehe: 'Zehen', Dose: 'Dosen', Stange: 'Stangen', Zweig: 'Zweige', Rolle: 'Rollen', Tasse: 'Tassen', Packung: 'Packungen'};
-function pluralNoun(w){ if (/(n|s|i|a|o|u|er)$/i.test(w)) return w; if (/e$/i.test(w)) return w + 'n'; if (/el$/i.test(w)) return w + 'n'; return w; }
+function pluralNoun(w){ if (w === 'Ei') return 'Eier'; if (/(n|s|i|a|o|u|er)$/i.test(w)) return w; if (/e$/i.test(w)) return w + 'n'; if (/el$/i.test(w)) return w + 'n'; return w; }
 function fmtNum(x){
   if (Math.abs(x - Math.round(x)) < 0.01) return String(Math.round(x));
   const f = Object.entries(FRAC).find(([, v]) => Math.abs((x % 1) - v) < 0.02);
